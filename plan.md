@@ -1,0 +1,243 @@
+# plan.md – Bài final Java Fasttrack: E-Commerce Microservices
+
+> Deadline nộp bài: **25/12/2026** (nhắm nộp sớm 23/12). Bắt đầu: 29/11/2026.
+> Bản kế hoạch gốc (có sơ đồ): https://claude.ai/artifact/9qrx1bFB338HunNKDnFbvA
+
+## 0. Hướng dẫn cho Claude Code
+
+- Làm **lần lượt từng milestone** (M0 → M9). Không bắt đầu milestone sau khi milestone trước chưa đạt "Tiêu chí xong".
+- Mỗi lần bắt đầu phiên làm việc: đọc file này, tìm milestone đầu tiên còn ô `[ ]`, làm tiếp từ đó.
+- Xong một task thì đổi `[ ]` thành `[x]` ngay trong file này.
+- Cuối mỗi milestone: chạy build + test, commit, gắn git tag (ví dụ `m1-identity`).
+- Luôn tuân thủ mục **3. Quy ước bắt buộc**. Đây là tiêu chí chấm điểm, không được phá vỡ để chạy nhanh hơn.
+- Phần nào ghi "(tuỳ chọn)" chỉ làm khi các phần bắt buộc đã xong.
+- Khi gặp dấu hiệu trong mục **6. Rủi ro**, áp dụng phương án lùi thay vì cố tiếp.
+
+## 1. Yêu cầu đề bài (tóm tắt)
+
+Hệ thống E-Commerce cho phép: đăng ký, đăng nhập, tạo đơn hàng, thanh toán, theo dõi trạng thái đơn.
+
+| Hạng mục | Yêu cầu |
+| --- | --- |
+| Microservices | Identity (đăng ký, đăng nhập, cấp + xác thực JWT), Order (tạo, xem danh sách, xem chi tiết, hủy), Payment (xử lý, trả SUCCESS/FAILED) |
+| Frontend | Giao diện web cho đủ luồng chính (yêu cầu bổ sung, không có trong đề gốc) |
+| Security | Spring Security, JWT, phân quyền ROLE_ADMIN / ROLE_CUSTOMER; mọi API nghiệp vụ cần JWT |
+| Giao tiếp | Tối thiểu Order ↔ Payment và Order ↔ Identity, qua OpenFeign |
+| Clean Architecture + DDD | Tầng domain / application / infrastructure / api. Controller KHÔNG gọi Repository |
+| Pattern | Saga (bắt buộc chọn ≥ 1; dự án này dùng Saga qua Kafka + CQRS nhẹ ở Order) |
+| Bất đồng bộ | ≥ 1 service xử lý async (Kafka consumer) |
+| Circuit Breaker | Resilience4j cho các lời gọi Feign |
+| Load test | JMeter: chứng minh CLOSED → OPEN → HALF_OPEN → CLOSED |
+| Bài nộp | Source code (build + chạy được, có README) lên SharePoint + video demo 4 phần |
+
+## 2. Kiến trúc và tech stack
+
+- Java 21, Spring Boot 3.x, Maven multi-module
+- Spring Security, JWT (jjwt), BCrypt
+- PostgreSQL (mỗi service 1 database: `identity_db`, `order_db`, `payment_db`; chung 1 container), Flyway
+- OpenFeign, Resilience4j, Spring Boot Actuator
+- Kafka (KRaft, 1 broker) + Kafka UI
+- Spring Cloud Gateway (cổng duy nhất cho frontend, cấu hình CORS)
+- Frontend: React 18 + Vite + TypeScript, React Router, Axios, TanStack Query, Ant Design
+- Docker + Docker Compose (frontend build tĩnh, phục vụ bằng Nginx)
+- springdoc-openapi (Swagger UI), Postman collection, JMeter
+- (Tuỳ chọn) Prometheus + Grafana
+
+### Cấu trúc repo
+
+```
+ecommerce/
+├── pom.xml                  # parent
+├── common-security/         # JWT util, JwtAuthFilter, SecurityConfig dùng chung
+├── api-gateway/
+├── identity-service/
+├── order-service/
+├── payment-service/
+├── frontend/                # React + Vite
+├── jmeter/                  # file .jmx
+├── docker-compose.yml
+├── postman/
+└── README.md
+```
+
+### Cấu trúc package mỗi service
+
+```
+src/main/java/<base>/
+├── domain/          entity, repository (interface), event
+├── application/     usecase, command, query
+├── infrastructure/  persistence (JPA impl), messaging (Kafka), external (Feign)
+└── api/             controller, dto
+```
+
+### Luồng nghiệp vụ (Saga choreography)
+
+1. User đăng ký/đăng nhập ở Identity → nhận JWT.
+2. `POST /orders` (kèm JWT): Order gọi Identity qua Feign xác thực user → lưu đơn `PENDING` → publish `OrderCreatedEvent`.
+3. Payment consume `OrderCreatedEvent` (async) → xử lý giả lập → publish `PaymentSucceededEvent` hoặc `PaymentFailedEvent`.
+4. Order consume kết quả → cập nhật `PAID` hoặc `FAILED`.
+5. Hủy đơn đã thanh toán → Order publish `OrderCancelledEvent` → Payment hoàn tiền (bước bù trừ).
+6. `GET /orders/{id}` gọi Payment qua Feign lấy thông tin thanh toán, bọc Circuit Breaker `paymentService`. Đây là endpoint JMeter bắn tải.
+
+Payment có cấu hình `payment.simulate-delay-ms` và `payment.failure-rate` để bật chế độ chậm/lỗi khi demo, không cần sửa code.
+
+### API đề xuất (chốt ở M0, có thể chỉnh)
+
+| Service | Method + Path | Role |
+| --- | --- | --- |
+| Identity | `POST /auth/register` | public |
+| Identity | `POST /auth/login` | public |
+| Identity | `GET /auth/validate` | service nội bộ |
+| Identity | `GET /users/me` | CUSTOMER, ADMIN |
+| Order | `GET /products` (dữ liệu mẫu seed sẵn) | CUSTOMER, ADMIN |
+| Order | `POST /orders` | CUSTOMER |
+| Order | `GET /orders` (của mình) | CUSTOMER |
+| Order | `GET /orders/{id}` | CUSTOMER (chủ đơn), ADMIN |
+| Order | `POST /orders/{id}/cancel` | CUSTOMER (chủ đơn), ADMIN |
+| Order | `GET /admin/orders` | ADMIN |
+| Payment | `GET /payments/order/{orderId}` | service nội bộ, ADMIN |
+
+### Kafka topics / events
+
+| Topic | Event | Producer → Consumer |
+| --- | --- | --- |
+| `order.created` | OrderCreatedEvent { orderId, userId, amount, paymentMethod } | Order → Payment |
+| `payment.succeeded` | PaymentSucceededEvent { orderId, paymentId } | Payment → Order |
+| `payment.failed` | PaymentFailedEvent { orderId, reason } | Payment → Order |
+| `order.cancelled` | OrderCancelledEvent { orderId } | Order → Payment |
+
+Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`. Quy tắc chuyển trạng thái nằm trong aggregate `Order` (domain).
+
+## 3. Quy ước bắt buộc
+
+- Controller chỉ gọi use case / command handler / query handler. Không inject Repository vào Controller.
+- Repository là interface ở `domain`; implementation JPA ở `infrastructure/persistence`.
+- Entity domain không phụ thuộc DTO hay annotation web.
+- Order tách Command (`CreateOrderCommand`, `CancelOrderCommand`) và Query (`GetOrderDetailQuery`, `GetOrderHistoryQuery`).
+- Feign client nằm ở `infrastructure/external`, có `RequestInterceptor` chuyển tiếp header `Authorization`.
+- Mọi lời gọi Feign có Circuit Breaker + fallback.
+- Consumer Kafka phải idempotent theo `orderId`.
+- JWT secret và cấu hình kết nối đọc từ biến môi trường, không hard-code.
+- Global exception handler, response lỗi thống nhất `{ code, message, timestamp }`.
+
+## 4. Timeline
+
+| Mốc | Thời gian | Output phải có |
+| --- | --- | --- |
+| M0 Thiết kế + setup | 29/11 – 30/11 | Sơ đồ kiến trúc, bảng API, bảng event, wireframe 6 màn hình, repo multi-module chạy được, Compose lên DB + Kafka |
+| M1 Identity + Security | 1/12 – 3/12 | Register/login/validate chạy trên Swagger, 401/403 đúng, unit test |
+| M2 Order + Payment | 4/12 – 8/12 | 4 API Order + `/products` + API Payment chạy với JWT, đúng Clean Architecture |
+| M3 Saga + async | 9/12 – 11/12 | Luồng PENDING → PAID/FAILED tự động qua Kafka, thấy event trên Kafka UI |
+| M4 Circuit Breaker + JMeter | 12/12 – 13/12 | File `.jmx`, log/dashboard đủ CLOSED → OPEN → HALF_OPEN → CLOSED |
+| M5 Frontend + Gateway | 14/12 – 18/12 | Toàn bộ luồng chạy trên giao diện, không cần Postman |
+| M6 Tích hợp + code freeze | 19/12 – 20/12 | 1 lệnh `docker compose up` chạy cả hệ thống lẫn frontend trên máy sạch |
+| M7 Tài liệu | 21/12 | README đầy đủ, kịch bản video 4 phần |
+| M8 Quay video | 22/12 | Video hoàn chỉnh |
+| M9 Buffer + nộp | 23/12 – 25/12 | Source + video trên SharePoint, link mở được |
+
+## 5. Checklist chi tiết
+
+### M0. Thiết kế và setup (29–30/11)
+
+- [x] Vẽ sơ đồ kiến trúc (3 service, gateway, frontend, Kafka, 3 database) vào `docs/`
+- [x] Chốt bảng API và format request/response (mục 2)
+- [x] Chốt bảng event Kafka và payload
+- [x] Vẽ state machine Order
+- [x] Phác thảo 6 màn hình frontend
+- [x] Tạo Maven multi-module: `common-security`, `identity-service`, `order-service`, `payment-service`
+- [x] Tạo khung package domain / application / infrastructure / api cho 3 service
+- [x] `docker-compose.yml`: PostgreSQL (3 DB), Kafka, Kafka UI
+- Ghi chú M0 (30/11): build pass; 3 service khởi động và kết nối DB được (thử với Postgres tạm ở cổng 5433). Máy chưa có Docker nên `docker compose up` chưa được chạy thử.
+- **Tiêu chí xong:** `mvn clean package` pass; `docker compose up` lên Postgres + Kafka; 3 service khởi động được.
+
+### M1. Identity + Security (1–3/12)
+
+- [ ] Entity `User`, `Role`; repository interface ở domain, JPA impl ở infrastructure
+- [ ] Use case Register (BCrypt), Login (JWT chứa userId, roles, exp)
+- [ ] Endpoint `/auth/validate` cho service khác
+- [ ] Seed 1 tài khoản ADMIN
+- [ ] `common-security`: JwtAuthFilter, SecurityConfig, `@PreAuthorize`
+- [ ] Global exception handler
+- [ ] Unit test Register, Login
+- [ ] Bắt đầu Postman collection
+- **Tiêu chí xong:** gọi được register/login trên Swagger; không token → 401; sai role → 403; test pass. Tag `m1-identity`.
+
+### M2. Order + Payment cơ bản (4–8/12)
+
+- [ ] Aggregate `Order` + `OrderItem`, quy tắc chuyển trạng thái trong domain
+- [ ] Seed danh sách sản phẩm mẫu, API `GET /products`
+- [ ] Command + handler: `CreateOrderCommand`, `CancelOrderCommand`
+- [ ] Query + handler: `GetOrderDetailQuery`, `GetOrderHistoryQuery`
+- [ ] API Order: tạo, danh sách của mình, chi tiết, hủy; ADMIN xem tất cả
+- [ ] Feign Order → Identity, chuyển tiếp JWT
+- [ ] Entity `Payment`, use case `ProcessPayment` (SUCCESS/FAILED)
+- [ ] Feign Order → Payment lấy thông tin thanh toán
+- [ ] Rà soát: không Controller nào gọi Repository
+- **Tiêu chí xong:** toàn bộ API Order/Payment chạy với JWT qua Postman. Tag `m2-order`.
+
+### M3. Saga + bất đồng bộ (9–11/12)
+
+- [ ] Producer `OrderCreatedEvent` sau khi lưu đơn
+- [ ] Consumer Payment xử lý và publish `PaymentSucceededEvent` / `PaymentFailedEvent`
+- [ ] Consumer Order cập nhật `PAID` / `FAILED`
+- [ ] `OrderCancelledEvent` + hoàn tiền ở Payment
+- [ ] Idempotent theo `orderId`
+- [ ] Test end-to-end luồng thành công và thất bại
+- [ ] Ghi `docs/async.md`: vì sao chọn Kafka consumer cho phần async
+- **Tiêu chí xong:** tạo đơn → vài giây sau đơn thành PAID/FAILED; thấy event trên Kafka UI. Tag `m3-saga`.
+
+### M4. Circuit Breaker + JMeter (12–13/12)
+
+- [ ] Resilience4j instance `paymentService`, `identityService` (failureRateThreshold 50, minimumNumberOfCalls 5, slidingWindowSize 10, waitDurationInOpenState 10s)
+- [ ] Fallback trả dữ liệu mặc định khi mạch mở
+- [ ] Timeout Feign/TimeLimiter < 5s
+- [ ] Cờ giả lập chậm (sleep 5000 ms) và lỗi trong Payment
+- [ ] Actuator: `/actuator/health`, `/actuator/circuitbreakerevents`; log mỗi lần đổi trạng thái
+- [ ] `jmeter/circuit-breaker.jmx`: login lấy token → 100 users, ramp-up 10s, loop 20, gọi `GET /orders/{id}`
+- [ ] Chạy thử, chụp log CLOSED → OPEN → HALF_OPEN → CLOSED vào `docs/`
+- [ ] (Tuỳ chọn) Prometheus + Grafana
+- **Tiêu chí xong:** log thể hiện đủ 4 lần chuyển trạng thái. Tag `m4-cb`. Backend hoàn chỉnh.
+
+### M5. Frontend + Gateway (14–18/12)
+
+- [ ] Module `api-gateway` (Spring Cloud Gateway), route tới 3 service, cấu hình CORS
+- [ ] Khởi tạo `frontend/`: React + Vite + TypeScript, React Router, Ant Design, TanStack Query
+- [ ] Axios instance: gắn JWT; 401 → chuyển về trang đăng nhập
+- [ ] Màn hình Đăng ký, Đăng nhập (validate form, báo lỗi)
+- [ ] Màn hình Tạo đơn: chọn sản phẩm mẫu, số lượng, phương thức thanh toán
+- [ ] Màn hình Đơn của tôi + Chi tiết đơn (tự làm mới trạng thái vài giây/lần, nút hủy)
+- [ ] Trang Admin xem mọi đơn, chặn route theo role
+- [ ] Hiển thị thông báo khi Payment lỗi (fallback CB) thay vì màn hình trắng
+- **Tiêu chí xong:** đăng ký → đăng nhập → tạo đơn → thấy PAID/FAILED → hủy, hoàn toàn trên giao diện. Tag `m5-frontend`.
+
+### M6–M7. Tích hợp, code freeze, tài liệu (19–21/12)
+
+- [ ] Dockerfile cho từng service và frontend (build tĩnh + Nginx)
+- [ ] `docker-compose.yml` chạy toàn bộ hệ thống
+- [ ] Clone sạch, chạy thử từ đầu theo README
+- [ ] Postman collection đủ luồng
+- [ ] README: yêu cầu môi trường, lệnh chạy, port, URL frontend, tài khoản mẫu, cách chạy JMeter
+- [ ] `docs/video-script.md`: kịch bản 4 phần
+- **Tiêu chí xong:** máy sạch chạy được bằng 1 lệnh. Tag `v1.0` (code freeze 20/12).
+
+### M8–M9. Video và nộp (22–25/12)
+
+- [ ] Phần 1: kiến trúc và luồng xử lý
+- [ ] Phần 2: demo đăng ký, đăng nhập, tạo đơn, thanh toán trên frontend
+- [ ] Phần 3: giải thích JWT, Clean Architecture, DDD, Saga/CQRS, async, Circuit Breaker
+- [ ] Phần 4: JMeter và chuyển trạng thái Circuit Breaker
+- [ ] Upload source code + video lên SharePoint, mở lại link kiểm tra
+
+## 6. Rủi ro và phương án lùi
+
+| Rủi ro | Dấu hiệu | Phương án lùi |
+| --- | --- | --- |
+| Kafka mất nhiều thời gian | Hết 9/12 chưa gửi nhận được event | RabbitMQ, hoặc tạm Saga bằng Feign + `@Async`/CompletableFuture |
+| Frontend quá 5 ngày | Hết 16/12 chưa xong đăng nhập + tạo đơn | Chỉ giữ 4 màn hình cốt lõi, bỏ Admin và trau chuốt |
+| Lỗi CORS | Trình duyệt báo CORS, Postman vẫn chạy | CORS ở Gateway; khi dev dùng proxy của Vite |
+| JWT giữa service lỗi 401/403 | Feign bị từ chối | `RequestInterceptor` chuyển tiếp header; chung 1 secret qua env |
+| Circuit Breaker không OPEN | Chỉ thấy timeout | Timeout < 5s; kiểm tra `minimumNumberOfCalls`, `slidingWindowSize`; thử 10 users trước |
+| Máy yếu | RAM đầy | 1 container Postgres; `-Xmx256m`; frontend chạy `npm run dev` ngoài Docker khi dev |
+| Trễ mốc | Trễ > 1 ngày | Cắt phần tuỳ chọn (Grafana, Admin, CQRS) trước, giữ phần bắt buộc |
+
+Thứ tự ưu tiên khi thiếu thời gian: bắt buộc (3 service, JWT, Clean Architecture, Saga, async, Resilience4j, JMeter, frontend luồng chính, README, video) trước; điểm cộng (CQRS, Grafana, Admin, test coverage) sau.

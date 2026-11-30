@@ -1,0 +1,29 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Env / secrets
+.env
+*.local.*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# JMeter results
+jmeter/results/
+*.jtl
+
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log
