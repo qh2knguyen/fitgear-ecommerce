@@ -148,7 +148,7 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 - [x] Tạo khung package domain / application / infrastructure / api cho 3 service
 - [x] `docker-compose.yml`: PostgreSQL (3 DB), Kafka, Kafka UI
 - Ghi chú M0 (30/11): build pass; 3 service khởi động và kết nối DB được (thử với Postgres tạm ở cổng 5433). Máy chưa có Docker nên `docker compose up` chưa được chạy thử.
-- **Tiêu chí xong:** `mvn clean package` pass; `docker compose up` lên Postgres + Kafka; 3 service khởi động được.
+- **Tiêu chí xong:** ✅ `mvnw clean package` pass; `docker compose up` lên Postgres (3 DB), Kafka, Kafka UI; 3 service khởi động và kết nối được Postgres trong Docker; dữ liệu còn sau khi restart. Đã kiểm tra 30/11/2026. Tag `m0-setup`.
 
 ### M1. Identity + Security (1–3/12)
 
