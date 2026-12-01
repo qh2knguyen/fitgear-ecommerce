@@ -152,14 +152,14 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M1. Identity + Security (1–3/12)
 
-- [ ] Entity `User`, `Role`; repository interface ở domain, JPA impl ở infrastructure
-- [ ] Use case Register (BCrypt), Login (JWT chứa userId, roles, exp)
-- [ ] Endpoint `/auth/validate` cho service khác
-- [ ] Seed 1 tài khoản ADMIN
-- [ ] `common-security`: JwtAuthFilter, SecurityConfig, `@PreAuthorize`
-- [ ] Global exception handler
-- [ ] Unit test Register, Login
-- [ ] Bắt đầu Postman collection
+- [x] Entity `User`, `Role`; repository interface ở domain, JPA impl ở infrastructure
+- [x] Use case Register (BCrypt), Login (JWT chứa userId, roles, exp)
+- [x] Endpoint `/auth/validate` cho service khác
+- [x] Seed 1 tài khoản ADMIN
+- [x] `common-security`: JwtAuthFilter, SecurityConfig, `@PreAuthorize`
+- [x] Global exception handler
+- [x] Unit test Register, Login
+- [x] Bắt đầu Postman collection
 - **Tiêu chí xong:** gọi được register/login trên Swagger; không token → 401; sai role → 403; test pass. Tag `m1-identity`.
 
 ### M2. Order + Payment cơ bản (4–8/12)

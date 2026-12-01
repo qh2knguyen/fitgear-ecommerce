@@ -11,7 +11,7 @@ Kế hoạch và tiến độ: [plan.md](plan.md). Thiết kế: [docs/](docs/).
 - Docker Desktop (Postgres, Kafka, Kafka UI)
 - Maven: không cần cài, dùng `mvnw` / `mvnw.cmd`
 
-## Chạy local (giai đoạn M0)
+## Chạy local
 
 ```bash
 # 1. Biến môi trường: dùng chung cho docker compose và các service
@@ -31,15 +31,24 @@ java -jar payment-service/target/payment-service-0.0.1-SNAPSHOT.jar     # :8083
 
 Kiểm tra: `http://localhost:808{1,2,3}/actuator/health` và `/swagger-ui.html`.
 
+## Bảo mật (M1)
+
+- Đăng ký/đăng nhập ở identity-service: Swagger `http://localhost:8081/swagger-ui.html`.
+  Login trả `accessToken`; bấm **Authorize** trong Swagger, dán token (không cần chữ `Bearer`).
+- Mọi API trừ `POST /auth/register`, `POST /auth/login`, Swagger và `/actuator/health` cần JWT: thiếu/sai token → 401, sai role → 403.
+- Tài khoản ADMIN tạo sẵn khi khởi động: `admin@ecommerce.local` / `Admin@12345` (đổi bằng `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env`).
+- Postman: import [postman/ecommerce.postman_collection.json](postman/ecommerce.postman_collection.json), chạy lần lượt từ trên xuống.
+
 ## Cấu trúc
 
 ```
-common-security/   JWT, JwtAuthFilter, SecurityConfig dùng chung (M1)
+common-security/   JWT, JwtAuthFilter, SecurityConfig, xử lý lỗi dùng chung
 identity-service/  đăng ký, đăng nhập, cấp + xác thực JWT
 order-service/     sản phẩm, đơn hàng (CQRS nhẹ), Saga
 payment-service/   thanh toán giả lập, hoàn tiền
 docker/            script init Postgres
 docs/              kiến trúc, API, event, wireframe
+postman/           Postman collection
 ```
 
 Mỗi service: `domain` / `application` / `infrastructure` / `api`. Quy tắc phụ thuộc được kiểm tra bằng

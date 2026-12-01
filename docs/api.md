@@ -64,6 +64,7 @@ Lỗi validate có thêm danh sách field:
 | Identity | `POST /auth/login` | public | 200 |
 | Identity | `GET /auth/validate` | service nội bộ (JWT bất kỳ hợp lệ) | 200 |
 | Identity | `GET /users/me` | CUSTOMER, ADMIN | 200 |
+| Identity | `GET /users?page=0&size=10` | ADMIN (thêm ở M1 để minh hoạ 403) | 200 |
 | Order | `GET /products` | CUSTOMER, ADMIN | 200 |
 | Order | `POST /orders` | CUSTOMER | 201 |
 | Order | `GET /orders` | CUSTOMER (đơn của mình) | 200 |
@@ -129,7 +130,12 @@ Lỗi: 401 `UNAUTHORIZED`.
 { "id": "3f1c…", "email": "alice@example.com", "fullName": "Alice Nguyen", "roles": ["ROLE_CUSTOMER"], "createdAt": "…" }
 ```
 
-Tài khoản ADMIN seed sẵn: `admin@ecommerce.local` (mật khẩu ghi trong README, M1).
+#### `GET /users?page=0&size=10`
+
+Chỉ `ROLE_ADMIN`; CUSTOMER gọi → 403 `FORBIDDEN`. Trả trang `UserResponse` mới nhất trước, cùng dạng phân trang với `GET /orders`.
+
+Tài khoản ADMIN được identity-service tạo khi khởi động (nếu chưa có): `ADMIN_EMAIL` / `ADMIN_PASSWORD`,
+mặc định `admin@ecommerce.local` / `Admin@12345`.
 
 ### Order
 
