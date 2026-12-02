@@ -56,6 +56,14 @@
     {
       "key": "orderId",
       "value": ""
+    },
+    {
+      "key": "sagaOrderId",
+      "value": ""
+    },
+    {
+      "key": "sagaStatus",
+      "value": ""
     }
   ],
   "item": [
@@ -694,7 +702,7 @@
                 "value": "Bearer {{adminToken}}"
               }
             ],
-            "url": "{{orderUrl}}/admin/orders?page=0&size=10&status=PENDING"
+            "url": "{{orderUrl}}/admin/orders?page=0&size=10"
           }
         },
         {
@@ -705,8 +713,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                  "// From M3 the Saga settles the order within a second: PAID can be cancelled, FAILED cannot.",
+                  "if (pm.response.code === 409) {",
+                  "  pm.test('409 INVALID_ORDER_STATE: payment already FAILED', () => pm.expect(pm.response.json().code).to.eql('INVALID_ORDER_STATE'));",
+                  "} else {",
+                  "  pm.test('200', () => pm.response.to.have.status(200));",
+                  "  pm.test('CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));",
+                  "}"
                 ]
               }
             }
@@ -763,11 +776,22 @@
           "name": "Payment of order (owner)",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// order.cancelled is handled asynchronously: give Payment a moment.",
+                  "setTimeout(() => {}, 2000);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200, or 404 PAYMENT_NOT_FOUND until Kafka (M3) processes orders', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('cancelled order: REFUNDED, CANCELLED or FAILED', () => pm.expect(pm.response.json().status).to.be.oneOf(['REFUNDED', 'CANCELLED', 'FAILED']));"
                 ]
               }
             }
@@ -799,6 +823,183 @@
           "request": {
             "method": "GET",
             "url": "{{paymentUrl}}/payments/order/{{orderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saga (M3)",
+      "description": "Order -> Kafka -> Payment -> Kafka -> Order. Run with PAYMENT_FAILURE_RATE=0 to see PAID -> CANCELLED + REFUNDED, with PAYMENT_FAILURE_RATE=1 to see FAILED. Watch the topics in Kafka UI (http://localhost:8090).",
+      "item": [
+        {
+          "name": "Create order (saga)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 PENDING', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().status).to.eql('PENDING'); });",
+                  "pm.collectionVariables.set('sagaOrderId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orderUrl}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [ { \"productId\": \"{{productId}}\", \"quantity\": 1 } ],\n  \"paymentMethod\": \"E_WALLET\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Order settled by Saga (after 3 s)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Payment consumes order.created, Order consumes the result.",
+                  "setTimeout(() => {}, 3000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const o = pm.response.json();",
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('PENDING -> PAID or FAILED', () => pm.expect(o.status).to.be.oneOf(['PAID', 'FAILED']));",
+                  "pm.test('payment block matches the order', () => {",
+                  "  pm.expect(o.payment.available).to.eql(true);",
+                  "  pm.expect(o.payment.status).to.eql(o.status === 'PAID' ? 'SUCCESS' : 'FAILED');",
+                  "});",
+                  "if (o.status === 'FAILED') pm.test('failure reason from Payment', () => pm.expect(o.failureReason).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('sagaStatus', o.status);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{orderUrl}}/orders/{{sagaOrderId}}"
+          }
+        },
+        {
+          "name": "Payment of saga order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = pm.collectionVariables.get('sagaStatus') === 'PAID' ? 'SUCCESS' : 'FAILED';",
+                  "pm.test('200 ' + expected, () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql(expected); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{paymentUrl}}/payments/order/{{sagaOrderId}}"
+          }
+        },
+        {
+          "name": "Cancel saga order (compensation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('sagaStatus') === 'PAID') {",
+                  "  pm.test('PAID -> CANCELLED', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('CANCELLED'); });",
+                  "} else {",
+                  "  pm.test('FAILED cannot be cancelled (409)', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('INVALID_ORDER_STATE'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orderUrl}}/orders/{{sagaOrderId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Saga demo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Payment refunded (after 2 s)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Payment consumes order.cancelled.",
+                  "setTimeout(() => {}, 2000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = pm.collectionVariables.get('sagaStatus') === 'PAID' ? 'REFUNDED' : 'FAILED';",
+                  "pm.test('200 ' + expected, () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql(expected); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{paymentUrl}}/payments/order/{{sagaOrderId}}"
           }
         }
       ]

@@ -20,6 +20,25 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  # Saga events (docs/events.md). Values are JSON strings, no Java type headers.
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      # Commit the offset after each record has been handled.
+      ack-mode: record
+      concurrency: 3
 
 app:
   security:

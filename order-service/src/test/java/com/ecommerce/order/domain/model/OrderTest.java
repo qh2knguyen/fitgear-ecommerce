@@ -125,6 +125,19 @@ class OrderTest {
         assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
     }
 
+    @Test
+    void onlyPendingOrderAwaitsPayment() {
+        Order pending = newOrder();
+        Order paid = newOrder();
+        paid.markPaid(T1);
+        Order cancelled = newOrder();
+        cancelled.cancel(null, T1);
+
+        assertThat(pending.isAwaitingPayment()).isTrue();
+        assertThat(paid.isAwaitingPayment()).isFalse();
+        assertThat(cancelled.isAwaitingPayment()).isFalse();
+    }
+
     @ParameterizedTest
     @EnumSource(value = OrderStatus.class, names = {"FAILED", "CANCELLED"})
     void finalStatesHaveNoWayOut(OrderStatus status) {

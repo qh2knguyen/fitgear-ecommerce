@@ -10,5 +10,6 @@ public interface PaymentRepository {
 
     Optional<Payment> findByOrderId(UUID orderId);
 
+    /** @throws com.ecommerce.payment.domain.exception.DuplicatePaymentException the order already has another payment */
     Payment save(Payment payment);
 }

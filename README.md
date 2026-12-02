@@ -39,6 +39,15 @@ Kiểm tra: `http://localhost:808{1,2,3}/actuator/health` và `/swagger-ui.html`
 - Tài khoản ADMIN tạo sẵn khi khởi động: `admin@ecommerce.local` / `Admin@12345` (đổi bằng `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env`).
 - Postman: import [postman/ecommerce.postman_collection.json](postman/ecommerce.postman_collection.json), chạy lần lượt từ trên xuống.
 
+## Saga qua Kafka (M3)
+
+- `POST /orders` trả `201 PENDING`; Payment đọc `order.created`, thanh toán giả lập, publish `payment.succeeded`/`payment.failed`;
+  Order đọc kết quả và chuyển đơn sang `PAID`/`FAILED` (thường dưới 1 giây).
+- Hủy đơn `PAID` → `order.cancelled` → Payment hoàn tiền (`REFUNDED`). Hủy khi Payment chưa xử lý → payment `CANCELLED`, không thu tiền.
+- Xem event: Kafka UI `http://localhost:8090`. Postman: folder **Saga (M3)**.
+- Ép kết quả khi demo: `PAYMENT_FAILURE_RATE=0` (luôn thành công) hoặc `1` (luôn thất bại) trong `.env`, khởi động lại payment-service.
+- Thiết kế: [docs/events.md](docs/events.md), lý do chọn Kafka: [docs/async.md](docs/async.md).
+
 ## Cấu trúc
 
 ```
@@ -47,7 +56,7 @@ identity-service/  đăng ký, đăng nhập, cấp + xác thực JWT
 order-service/     sản phẩm, đơn hàng (CQRS nhẹ), Saga
 payment-service/   thanh toán giả lập, hoàn tiền
 docker/            script init Postgres
-docs/              kiến trúc, API, event, wireframe
+docs/              kiến trúc, API, event, async, wireframe
 postman/           Postman collection
 ```
 

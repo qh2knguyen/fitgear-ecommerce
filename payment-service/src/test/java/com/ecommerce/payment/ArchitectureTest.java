@@ -42,4 +42,12 @@ class ArchitectureTest {
             .resideInAnyPackage("org.springframework..", "jakarta.persistence..",
                     "com.ecommerce.payment.api..", "com.ecommerce.payment.infrastructure..")
             .allowEmptyShould(true);
+
+    /** Kafka is an adapter: use cases publish through PaymentEventPublisher and are called by listeners. */
+    @ArchTest
+    static final ArchRule messagingOnlyInInfrastructure = noClasses()
+            .that().resideOutsideOfPackage("com.ecommerce.payment.infrastructure..")
+            .should().dependOnClassesThat()
+            .resideInAnyPackage("org.apache.kafka..", "org.springframework.kafka..")
+            .allowEmptyShould(true);
 }

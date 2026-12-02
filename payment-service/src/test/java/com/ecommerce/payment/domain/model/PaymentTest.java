@@ -55,6 +55,15 @@ class PaymentTest {
     }
 
     @Test
+    void cancelledBeforeChargeCannotBeRefunded() {
+        Payment payment = Payment.cancelledBeforeCharge(orderId, userId, amount, PaymentMethod.BANK_TRANSFER, T0);
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.CANCELLED);
+        assertThat(payment.getFailureReason()).isEqualTo(Payment.CANCELLED_BEFORE_CHARGE);
+        assertThatThrownBy(() -> payment.refund(T1)).isInstanceOf(InvalidPaymentStateException.class);
+    }
+
+    @Test
     void visibleToOwnerAndAdminOnly() {
         Payment payment = Payment.succeeded(orderId, userId, amount, PaymentMethod.CREDIT_CARD, T0);
 

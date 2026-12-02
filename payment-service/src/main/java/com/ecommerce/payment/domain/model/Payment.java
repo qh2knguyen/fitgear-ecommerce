@@ -13,6 +13,9 @@ import java.util.UUID;
  */
 public class Payment {
 
+    /** Reason stored on a CANCELLED payment. */
+    public static final String CANCELLED_BEFORE_CHARGE = "Order cancelled before payment";
+
     private final UUID id;
     private final UUID orderId;
     private final UUID userId;
@@ -54,6 +57,16 @@ public class Payment {
         }
         return new Payment(UUID.randomUUID(), orderId, userId, amount, method, PaymentStatus.FAILED, reason, now,
                 now);
+    }
+
+    /**
+     * The order was cancelled before Payment charged it (order.cancelled arrived first). Recording it takes
+     * the order's single payment slot (UNIQUE(order_id)), so a late order.created is never charged.
+     */
+    public static Payment cancelledBeforeCharge(UUID orderId, UUID userId, BigDecimal amount, PaymentMethod method,
+                                                Instant now) {
+        return new Payment(UUID.randomUUID(), orderId, userId, amount, method, PaymentStatus.CANCELLED,
+                CANCELLED_BEFORE_CHARGE, now, now);
     }
 
     /** Rebuilds a payment loaded from storage. */

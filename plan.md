@@ -180,13 +180,19 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M3. Saga + bất đồng bộ (9–11/12)
 
-- [ ] Producer `OrderCreatedEvent` sau khi lưu đơn
-- [ ] Consumer Payment xử lý và publish `PaymentSucceededEvent` / `PaymentFailedEvent`
-- [ ] Consumer Order cập nhật `PAID` / `FAILED`
-- [ ] `OrderCancelledEvent` + hoàn tiền ở Payment
-- [ ] Idempotent theo `orderId`
-- [ ] Test end-to-end luồng thành công và thất bại
-- [ ] Ghi `docs/async.md`: vì sao chọn Kafka consumer cho phần async
+- [x] Producer `OrderCreatedEvent` sau khi lưu đơn
+- [x] Consumer Payment xử lý và publish `PaymentSucceededEvent` / `PaymentFailedEvent`
+- [x] Consumer Order cập nhật `PAID` / `FAILED`
+- [x] `OrderCancelledEvent` + hoàn tiền ở Payment
+- [x] Idempotent theo `orderId`
+- [x] Test end-to-end luồng thành công và thất bại
+- [x] Ghi `docs/async.md`: vì sao chọn Kafka consumer cho phần async
+- Ghi chú M3 (02/12): code xong, `mvnw test` pass (Order 65, Payment 34 test; ArchUnit cấm Kafka ngoài infrastructure).
+  - Order publish sau commit (`KafkaOrderEventPublisher`), consumer `PaymentEventsListener` → `PaymentResultCommandHandler`.
+    Payment consumer `OrderEventsListener` → `ProcessPaymentUseCase` (publish kết quả, chờ ack) / `CancelPaymentUseCase` (hoàn tiền / ghi `CANCELLED`).
+  - `OrderCancelledEvent` thêm `userId`, `amount`, `paymentMethod` (docs/events.md). Retry 3 lần → `<topic>.DLT`.
+  - Postman: thêm folder **Saga (M3)**; sửa "Cancel order (owner)" chấp nhận 409 khi Saga đã FAILED, "Payment of order" chờ 2 s.
+  - Đã chạy end-to-end (02/12): nhánh thành công (PAYMENT_FAILURE_RATE=0) và thất bại (=1) đều đúng trên Postman và Kafka UI; DLT rỗng; consumer lag 0.
 - **Tiêu chí xong:** tạo đơn → vài giây sau đơn thành PAID/FAILED; thấy event trên Kafka UI. Tag `m3-saga`.
 
 ### M4. Circuit Breaker + JMeter (12–13/12)

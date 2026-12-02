@@ -72,12 +72,20 @@ public class Order {
         return items;
     }
 
-    /** Payment succeeded (Saga, from M3). */
+    /**
+     * Only a PENDING order accepts a payment result. In any other status a payment event is a duplicate
+     * (Kafka delivers at least once) or arrived after the order was cancelled, and must be ignored.
+     */
+    public boolean isAwaitingPayment() {
+        return status == OrderStatus.PENDING;
+    }
+
+    /** Payment succeeded (Saga: payment.succeeded). */
     public void markPaid(Instant now) {
         transitionTo(OrderStatus.PAID, now);
     }
 
-    /** Payment failed (Saga, from M3). */
+    /** Payment failed (Saga: payment.failed). */
     public void markFailed(String reason, Instant now) {
         transitionTo(OrderStatus.FAILED, now);
         this.failureReason = reason;

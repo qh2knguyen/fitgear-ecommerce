@@ -50,4 +50,12 @@ class ArchitectureTest {
             .should().dependOnClassesThat()
             .resideInAnyPackage("feign..", "org.springframework.cloud.openfeign..", "io.github.resilience4j..")
             .allowEmptyShould(true);
+
+    /** Kafka is an adapter too: use cases publish through OrderEventPublisher and are called by listeners. */
+    @ArchTest
+    static final ArchRule messagingOnlyInInfrastructure = noClasses()
+            .that().resideOutsideOfPackage("com.ecommerce.order.infrastructure..")
+            .should().dependOnClassesThat()
+            .resideInAnyPackage("org.apache.kafka..", "org.springframework.kafka..")
+            .allowEmptyShould(true);
 }
