@@ -39,7 +39,7 @@ class ArchitectureTest {
     static final ArchRule domainIsFrameworkIndependent = noClasses()
             .that().resideInAPackage("com.ecommerce.payment.domain..")
             .should().dependOnClassesThat()
-            .resideInAnyPackage("org.springframework.web..", "org.springframework.kafka..",
-                    "org.springframework.cloud..", "com.ecommerce.payment.api..", "com.ecommerce.payment.infrastructure..")
+            .resideInAnyPackage("org.springframework..", "jakarta.persistence..",
+                    "com.ecommerce.payment.api..", "com.ecommerce.payment.infrastructure..")
             .allowEmptyShould(true);
 }

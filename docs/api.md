@@ -71,7 +71,7 @@ Lỗi validate có thêm danh sách field:
 | Order | `GET /orders/{id}` | CUSTOMER (chủ đơn), ADMIN | 200 |
 | Order | `POST /orders/{id}/cancel` | CUSTOMER (chủ đơn), ADMIN | 200 |
 | Order | `GET /admin/orders` | ADMIN | 200 |
-| Payment | `GET /payments/order/{orderId}` | service nội bộ, ADMIN | 200 |
+| Payment | `GET /payments/order/{orderId}` | chủ đơn (Order gọi qua Feign, chuyển tiếp JWT), ADMIN | 200 |
 
 ## Chi tiết
 
@@ -177,22 +177,24 @@ Dữ liệu mẫu seed bằng Flyway.
     { "productId": "a1b2…", "productName": "Bàn phím cơ K87", "unitPrice": 1290000, "quantity": 2, "subtotal": 2580000 }
   ],
   "failureReason": null,
+  "cancelReason": null,
   "createdAt": "…",
   "updatedAt": "…"
 }
 ```
 
-Lỗi: 400, 404 `PRODUCT_NOT_FOUND`, 503 `IDENTITY_UNAVAILABLE`.
+Lỗi: 400 (body sai, hoặc trùng `productId`), 401 `UNAUTHORIZED` (Identity không xác nhận được user của token),
+403 (không phải CUSTOMER), 404 `PRODUCT_NOT_FOUND`, 503 `IDENTITY_UNAVAILABLE`.
 
 #### `GET /orders?page=0&size=10&status=PAID`
 
-`status` không bắt buộc. Chỉ trả đơn của user trong JWT.
+`status` không bắt buộc. Chỉ trả đơn của user trong JWT. `itemCount` = tổng số lượng các dòng.
 
 ```json
 // 200
 {
   "content": [
-    { "id": "7d9e…", "status": "PAID", "totalAmount": 2580000, "itemCount": 2, "paymentMethod": "CREDIT_CARD", "createdAt": "…" }
+    { "id": "7d9e…", "userId": "3f1c…", "status": "PAID", "totalAmount": 2580000, "itemCount": 2, "paymentMethod": "CREDIT_CARD", "createdAt": "…" }
   ],
   "page": 0, "size": 10, "totalElements": 1, "totalPages": 1
 }
@@ -215,11 +217,12 @@ Giống response của `POST /orders`, thêm khối `payment` lấy từ Payment
     "status": "SUCCESS",
     "amount": 2580000,
     "method": "CREDIT_CARD",
-    "failureReason": null,
     "processedAt": "…"
   }
 }
 ```
+
+Trong khối `payment`, field nào null thì bị lược bỏ (ví dụ `failureReason` chỉ có khi `FAILED`).
 
 Khi Payment chậm/lỗi hoặc mạch OPEN, vẫn trả 200 với fallback:
 
@@ -227,7 +230,8 @@ Khi Payment chậm/lỗi hoặc mạch OPEN, vẫn trả 200 với fallback:
 "payment": { "available": false, "message": "Payment service is temporarily unavailable" }
 ```
 
-Khi đơn còn `PENDING` (Payment chưa xử lý xong): `"payment": { "available": true, "status": null }`.
+Khi đơn còn `PENDING` (Payment trả 404, chưa xử lý xong): `"payment": { "available": true }` (không có `status`).
+404 này không tính là lỗi của Circuit Breaker.
 
 Lỗi: 403 (không phải chủ đơn và không phải ADMIN), 404 `ORDER_NOT_FOUND`.
 
@@ -240,7 +244,7 @@ Lỗi: 403, 404, 409 `INVALID_ORDER_STATE` (đơn đã `FAILED` hoặc `CANCELLE
 
 #### `GET /admin/orders?page=0&size=10&status=&userId=`
 
-Như `GET /orders` nhưng thấy mọi đơn, mỗi phần tử có thêm `userId`. Chỉ `ROLE_ADMIN`.
+Như `GET /orders` nhưng thấy mọi đơn, lọc thêm theo `userId`. Chỉ `ROLE_ADMIN`.
 
 ### Payment
 
@@ -260,12 +264,24 @@ Như `GET /orders` nhưng thấy mọi đơn, mỗi phần tử có thêm `userI
 }
 ```
 
-`status`: `SUCCESS` | `FAILED` | `REFUNDED` | `CANCELLED`. Lỗi: 404 `PAYMENT_NOT_FOUND` (chưa xử lý).
+Order gọi endpoint này qua Feign, chuyển tiếp JWT của khách. Vì vậy CUSTOMER chỉ xem được payment của đơn mình
+(payment lưu `userId` từ `OrderCreatedEvent`), ADMIN xem được mọi payment.
+
+`status`: `SUCCESS` | `FAILED` | `REFUNDED` | `CANCELLED`. Lỗi: 403 (payment của người khác),
+404 `PAYMENT_NOT_FOUND` (chưa xử lý; từ M2 đến trước M3 luôn là 404 vì chưa có Kafka gọi `ProcessPayment`).
 
 Cấu hình giả lập (đổi qua biến môi trường, không sửa code):
 
 | Property | Env | Mặc định | Ý nghĩa |
 | --- | --- | --- | --- |
-| `payment.simulate-delay-ms` | `PAYMENT_SIMULATE_DELAY_MS` | `0` | sleep trước khi trả `GET /payments/order/{id}` và khi xử lý event |
+| `payment.simulate-delay-ms` | `PAYMENT_SIMULATE_DELAY_MS` | `0` | sleep khi xử lý thanh toán (M2); từ M4 sleep cả trước khi trả `GET /payments/order/{id}` |
 | `payment.failure-rate` | `PAYMENT_FAILURE_RATE` | `0.2` | tỉ lệ thanh toán FAILED (0.0–1.0) |
-| `payment.api-error-rate` | `PAYMENT_API_ERROR_RATE` | `0.0` | tỉ lệ `GET` trả 500, dùng khi demo Circuit Breaker |
+| `payment.api-error-rate` | `PAYMENT_API_ERROR_RATE` | `0.0` | (M4) tỉ lệ `GET` trả 500, dùng khi demo Circuit Breaker |
+
+### Gọi giữa các service (Order)
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `IDENTITY_SERVICE_URL` | `http://localhost:8081` | Feign → Identity, Circuit Breaker `identityService` |
+| `PAYMENT_SERVICE_URL` | `http://localhost:8083` | Feign → Payment, Circuit Breaker `paymentService` |
+| `FEIGN_CONNECT_TIMEOUT_MS` / `FEIGN_READ_TIMEOUT_MS` | `2000` / `3000` | dưới 5 s để Payment chậm bị tính là lỗi |

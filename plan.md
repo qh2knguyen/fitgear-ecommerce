@@ -164,15 +164,18 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M2. Order + Payment cơ bản (4–8/12)
 
-- [ ] Aggregate `Order` + `OrderItem`, quy tắc chuyển trạng thái trong domain
-- [ ] Seed danh sách sản phẩm mẫu, API `GET /products`
-- [ ] Command + handler: `CreateOrderCommand`, `CancelOrderCommand`
-- [ ] Query + handler: `GetOrderDetailQuery`, `GetOrderHistoryQuery`
-- [ ] API Order: tạo, danh sách của mình, chi tiết, hủy; ADMIN xem tất cả
-- [ ] Feign Order → Identity, chuyển tiếp JWT
-- [ ] Entity `Payment`, use case `ProcessPayment` (SUCCESS/FAILED)
-- [ ] Feign Order → Payment lấy thông tin thanh toán
-- [ ] Rà soát: không Controller nào gọi Repository
+- [x] Aggregate `Order` + `OrderItem`, quy tắc chuyển trạng thái trong domain
+- [x] Seed danh sách sản phẩm mẫu, API `GET /products`
+- [x] Command + handler: `CreateOrderCommand`, `CancelOrderCommand`
+- [x] Query + handler: `GetOrderDetailQuery`, `GetOrderHistoryQuery`
+- [x] API Order: tạo, danh sách của mình, chi tiết, hủy; ADMIN xem tất cả
+- [x] Feign Order → Identity, chuyển tiếp JWT
+- [x] Entity `Payment`, use case `ProcessPayment` (SUCCESS/FAILED)
+- [x] Feign Order → Payment lấy thông tin thanh toán
+- [x] Rà soát: không Controller nào gọi Repository
+- Ghi chú M2 (02/12): `mvnw clean package` pass, 98 test (ArchUnit siết domain không phụ thuộc Spring/JPA, Feign/Resilience4j chỉ ở infrastructure).
+  - Đã làm trước một phần M4: hai Feign adapter có `@CircuitBreaker` (`identityService`, `paymentService`) + fallback, cấu hình số liệu của M4 trong `application.yml`, timeout Feign 2 s/3 s. M4 còn phải: log đổi trạng thái, actuator, cờ lỗi/chậm cho `GET` ở Payment, JMeter.
+  - Event chỉ được ghi log (`LoggingOrderEventPublisher`); M3 thay bằng Kafka. Vì chưa có Kafka nên chưa có gì gọi `ProcessPayment`: `GET /payments/order/{id}` trả 404 và khối `payment` của đơn là `{ "available": true }` cho tới M3.
 - **Tiêu chí xong:** toàn bộ API Order/Payment chạy với JWT qua Postman. Tag `m2-order`.
 
 ### M3. Saga + bất đồng bộ (9–11/12)

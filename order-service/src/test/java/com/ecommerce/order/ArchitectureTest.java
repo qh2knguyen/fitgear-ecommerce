@@ -39,7 +39,15 @@ class ArchitectureTest {
     static final ArchRule domainIsFrameworkIndependent = noClasses()
             .that().resideInAPackage("com.ecommerce.order.domain..")
             .should().dependOnClassesThat()
-            .resideInAnyPackage("org.springframework.web..", "org.springframework.kafka..",
-                    "org.springframework.cloud..", "com.ecommerce.order.api..", "com.ecommerce.order.infrastructure..")
+            .resideInAnyPackage("org.springframework..", "jakarta.persistence..", "feign..",
+                    "io.github.resilience4j..", "com.ecommerce.order.api..", "com.ecommerce.order.infrastructure..")
+            .allowEmptyShould(true);
+
+    /** Feign and Resilience4j are adapters' business: use cases only see the ports. */
+    @ArchTest
+    static final ArchRule remoteCallsOnlyInInfrastructure = noClasses()
+            .that().resideOutsideOfPackage("com.ecommerce.order.infrastructure..")
+            .should().dependOnClassesThat()
+            .resideInAnyPackage("feign..", "org.springframework.cloud.openfeign..", "io.github.resilience4j..")
             .allowEmptyShould(true);
 }

@@ -27,6 +27,11 @@ app:
       secret: ${JWT_SECRET}
       expiration-ms: ${JWT_EXPIRATION_MS:3600000}
 
+# Demo switches (docs/api.md): change through environment variables, no code change.
+payment:
+  simulate-delay-ms: ${PAYMENT_SIMULATE_DELAY_MS:0}
+  failure-rate: ${PAYMENT_FAILURE_RATE:0.2}
+
 management:
   endpoints:
     web:

@@ -17,15 +17,57 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      # Load order_items of a page of orders in a few queries instead of one per order.
+      hibernate.default_batch_fetch_size: 50
   flyway:
     enabled: true
     locations: classpath:db/migration
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            # Below 5 s, so a slow Payment (simulate-delay 5000 ms) counts as a circuit breaker failure.
+            connect-timeout: ${FEIGN_CONNECT_TIMEOUT_MS:2000}
+            read-timeout: ${FEIGN_READ_TIMEOUT_MS:3000}
+            logger-level: basic
 
 app:
   security:
     jwt:
       secret: ${JWT_SECRET}
       expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+  clients:
+    identity-url: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+    payment-url: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+
+# One breaker per remote service (values from plan.md M4).
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+    instances:
+      identityService:
+        base-config: default
+        # Identity answering "this user is not valid" is not an outage.
+        ignore-exceptions:
+          - com.ecommerce.order.application.exception.UserNotVerifiedException
+      paymentService:
+        base-config: default
+
+logging:
+  level:
+    # Feign "basic" logging: one line per remote call with status and duration.
+    com.ecommerce.order.infrastructure.external: DEBUG
 
 management:
   endpoints:
