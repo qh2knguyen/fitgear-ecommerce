@@ -274,9 +274,19 @@ Cấu hình giả lập (đổi qua biến môi trường, không sửa code):
 
 | Property | Env | Mặc định | Ý nghĩa |
 | --- | --- | --- | --- |
-| `payment.simulate-delay-ms` | `PAYMENT_SIMULATE_DELAY_MS` | `0` | sleep khi xử lý thanh toán (M2); từ M4 sleep cả trước khi trả `GET /payments/order/{id}` |
+| `payment.simulate-delay-ms` | `PAYMENT_SIMULATE_DELAY_MS` | `0` | sleep khi xử lý thanh toán (consumer Kafka) |
 | `payment.failure-rate` | `PAYMENT_FAILURE_RATE` | `0.2` | tỉ lệ thanh toán FAILED (0.0–1.0) |
-| `payment.api-error-rate` | `PAYMENT_API_ERROR_RATE` | `0.0` | (M4) tỉ lệ `GET` trả 500, dùng khi demo Circuit Breaker |
+| `payment.query-fault.mode` | `PAYMENT_QUERY_FAULT` | `NONE` | (M4) lỗi giả lập trên `GET /payments/order/{id}`: `NONE`, `ERROR` (trả 500), `SLOW` (sleep rồi trả bình thường) |
+| `payment.query-fault.delay-ms` | `PAYMENT_QUERY_FAULT_DELAY_MS` | `5000` | (M4) thời gian sleep của `SLOW` |
+
+Lỗi giả lập của `GET` đổi được **khi đang chạy**, không cần khởi động lại (dùng trong JMeter):
+
+| Method + Path | Role | Body | Ý nghĩa |
+| --- | --- | --- | --- |
+| `GET /actuator/paymentfault` | JWT bất kỳ | | lỗi đang áp dụng `{ "mode", "delayMs", "activeUntil" }` |
+| `POST /actuator/paymentfault` | ADMIN (khác: 403) | `{ "mode": "SLOW", "durationSeconds": 15, "delayMs": 5000 }` | đặt lỗi; `durationSeconds`, `delayMs` không bắt buộc. Hết `durationSeconds` thì tự về `NONE` |
+
+Chi tiết demo Circuit Breaker: [circuit-breaker.md](circuit-breaker.md).
 
 ### Gọi giữa các service (Order)
 

@@ -1,0 +1,5 @@
+2026-12-05T21:16:22.733+07:00 WARN [CB] paymentService CLOSED -> OPEN (failure rate 50.0% of 10 calls, slow calls 0.0%): calls short-circuited to the fallback for 10000 ms
+2026-12-05T21:16:32.745+07:00 INFO [CB] paymentService OPEN -> HALF_OPEN
+2026-12-05T21:16:35.836+07:00 WARN [CB] paymentService HALF_OPEN -> OPEN (failure rate 100.0% of 3 calls, slow calls 0.0%): calls short-circuited to the fallback for 10000 ms
+2026-12-05T21:16:45.838+07:00 INFO [CB] paymentService OPEN -> HALF_OPEN
+2026-12-05T21:16:45.913+07:00 INFO [CB] paymentService HALF_OPEN -> CLOSED

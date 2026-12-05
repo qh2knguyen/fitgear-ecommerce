@@ -4,6 +4,7 @@ import com.ecommerce.order.application.port.PaymentInfo;
 import com.ecommerce.order.application.port.PaymentLookup;
 import com.ecommerce.order.application.port.PaymentQueryPort;
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,8 +45,13 @@ public class PaymentServiceAdapter implements PaymentQueryPort {
     }
 
     @SuppressWarnings("unused")
-    private PaymentLookup findFallback(UUID orderId, Throwable t) {
-        log.warn("Payment unavailable for order {}: {}", orderId, t.toString());
+    public PaymentLookup findFallback(UUID orderId, Throwable t) {
+        if (t instanceof CallNotPermittedException) {
+            // Circuit OPEN: expected under load, one line per request would bury the [CB] transitions.
+            log.debug("Payment call short-circuited for order {}", orderId);
+        } else {
+            log.warn("Payment unavailable for order {}: {}", orderId, t.toString());
+        }
         return new PaymentLookup.Unavailable(UNAVAILABLE_MESSAGE);
     }
 }

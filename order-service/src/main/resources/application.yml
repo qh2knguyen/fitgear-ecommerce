@@ -58,6 +58,10 @@ app:
     jwt:
       secret: ${JWT_SECRET}
       expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+    # Read-only circuit breaker state, open for the M4 demo (browser / JMeter without a token).
+    public-paths:
+      - /actuator/circuitbreakers/**
+      - /actuator/circuitbreakerevents/**
   clients:
     identity-url: ${IDENTITY_SERVICE_URL:http://localhost:8081}
     payment-url: ${PAYMENT_SERVICE_URL:http://localhost:8083}
@@ -75,6 +79,10 @@ resilience4j:
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
         register-health-indicator: true
+        # OPEN is degraded, not down: /actuator/health stays UP and shows the breaker state.
+        allow-health-indicator-to-fail: false
+        # Last events kept per breaker for /actuator/circuitbreakerevents.
+        event-consumer-buffer-size: 100
     instances:
       identityService:
         base-config: default
@@ -87,16 +95,21 @@ resilience4j:
 logging:
   level:
     # Feign "basic" logging: one line per remote call with status and duration.
-    com.ecommerce.order.infrastructure.external: DEBUG
+    # Set FEIGN_LOG_LEVEL=INFO during the JMeter run so the [CB] transition lines stand out.
+    com.ecommerce.order.infrastructure.external: ${FEIGN_LOG_LEVEL:DEBUG}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,circuitbreakers,circuitbreakerevents
   endpoint:
     health:
       show-details: always
+  health:
+    # Resilience4j health indicators (one per breaker, register-health-indicator above).
+    circuitbreakers:
+      enabled: true
 
 springdoc:
   swagger-ui:

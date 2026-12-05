@@ -50,12 +50,17 @@ app:
 payment:
   simulate-delay-ms: ${PAYMENT_SIMULATE_DELAY_MS:0}
   failure-rate: ${PAYMENT_FAILURE_RATE:0.2}
+  # Circuit breaker demo (M4, docs/circuit-breaker.md): fault on GET /payments/order/{id}, the call Order makes.
+  # NONE | ERROR (500) | SLOW (sleep delay-ms). Also switchable at runtime: POST /actuator/paymentfault (ADMIN).
+  query-fault:
+    mode: ${PAYMENT_QUERY_FAULT:NONE}
+    delay-ms: ${PAYMENT_QUERY_FAULT_DELAY_MS:5000}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,paymentfault
   endpoint:
     health:
       show-details: always

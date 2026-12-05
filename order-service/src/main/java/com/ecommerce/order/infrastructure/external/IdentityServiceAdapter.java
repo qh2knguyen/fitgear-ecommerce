@@ -49,12 +49,12 @@ public class IdentityServiceAdapter implements UserVerifier {
 
     /** Resilience4j picks the fallback whose exception type matches best: this one for rejections. */
     @SuppressWarnings("unused")
-    private void verifyFallback(UUID userId, UserNotVerifiedException e) {
+    public void verifyFallback(UUID userId, UserNotVerifiedException e) {
         throw e;
     }
 
     @SuppressWarnings("unused")
-    private void verifyFallback(UUID userId, Throwable t) {
+    public void verifyFallback(UUID userId, Throwable t) {
         log.warn("Identity unavailable, cannot verify user {}: {}", userId, t.toString());
         throw new IdentityUnavailableException(t);
     }

@@ -197,14 +197,16 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M4. Circuit Breaker + JMeter (12–13/12)
 
-- [ ] Resilience4j instance `paymentService`, `identityService` (failureRateThreshold 50, minimumNumberOfCalls 5, slidingWindowSize 10, waitDurationInOpenState 10s)
-- [ ] Fallback trả dữ liệu mặc định khi mạch mở
-- [ ] Timeout Feign/TimeLimiter < 5s
-- [ ] Cờ giả lập chậm (sleep 5000 ms) và lỗi trong Payment
-- [ ] Actuator: `/actuator/health`, `/actuator/circuitbreakerevents`; log mỗi lần đổi trạng thái
-- [ ] `jmeter/circuit-breaker.jmx`: login lấy token → 100 users, ramp-up 10s, loop 20, gọi `GET /orders/{id}`
-- [ ] Chạy thử, chụp log CLOSED → OPEN → HALF_OPEN → CLOSED vào `docs/`
+- [x] Resilience4j instance `paymentService`, `identityService` (failureRateThreshold 50, minimumNumberOfCalls 5, slidingWindowSize 10, waitDurationInOpenState 10s)
+- [x] Fallback trả dữ liệu mặc định khi mạch mở
+- [x] Timeout Feign/TimeLimiter < 5s
+- [x] Cờ giả lập chậm (sleep 5000 ms) và lỗi trong Payment
+- [x] Actuator: `/actuator/health`, `/actuator/circuitbreakerevents`; log mỗi lần đổi trạng thái
+- [x] `jmeter/circuit-breaker.jmx`: login lấy token → 100 users, ramp-up 10s, loop 20, gọi `GET /orders/{id}`
+- [x] Chạy thử, chụp log CLOSED → OPEN → HALF_OPEN → CLOSED vào `docs/`
 - [ ] (Tuỳ chọn) Prometheus + Grafana
+- Ghi chú M4 (05/12): chạy JMeter 100 users, 2009 request, 0 lỗi, p95 26 ms, max 3041 ms (đúng timeout Feign 3 s khi mạch đóng). Log đủ chuỗi CLOSED → OPEN → HALF_OPEN → OPEN → HALF_OPEN → CLOSED (chuyển `HALF_OPEN -> OPEN` là lần thử đầu còn lỗi). Log lưu tại `docs/cb-run-2026-12-05.txt`, chi tiết tại [docs/circuit-breaker.md](docs/circuit-breaker.md) mục 6.
+  - Lỗi phát hiện khi chạy: hàm fallback khai báo `private` làm Resilience4j ném `IllegalAccessException`, request 500. Sửa: fallback thành `public`; test `FallbackMethodVisibilityTest` giữ yêu cầu này.
 - **Tiêu chí xong:** log thể hiện đủ 4 lần chuyển trạng thái. Tag `m4-cb`. Backend hoàn chỉnh.
 
 ### M5. Frontend + Gateway (14–18/12)
