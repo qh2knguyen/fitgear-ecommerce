@@ -21,11 +21,13 @@ class OrderTest {
     private static final Instant T1 = Instant.parse("2026-12-04T09:05:00Z");
 
     private final UUID userId = UUID.randomUUID();
-    private final Product keyboard = new Product(UUID.randomUUID(), "Keyboard", null, new BigDecimal("1290000"), null);
-    private final Product mouse = new Product(UUID.randomUUID(), "Mouse", null, new BigDecimal("450000"), null);
+    private final Product shoes = new Product(UUID.randomUUID(), "Giày chạy bộ", null, new BigDecimal("1290000"),
+            null, ProductCategory.FOOTWEAR, List.of("40", "41", "42"));
+    private final Product bottle = new Product(UUID.randomUUID(), "Bình nước", null, new BigDecimal("450000"),
+            null, ProductCategory.ACCESSORIES, List.of());
 
     private Order newOrder() {
-        return Order.place(userId, List.of(OrderItem.of(keyboard, 2), OrderItem.of(mouse, 1)),
+        return Order.place(userId, List.of(OrderItem.of(shoes, "41", 2), OrderItem.of(bottle, 1)),
                 PaymentMethod.CREDIT_CARD, T0);
     }
 
@@ -49,7 +51,7 @@ class OrderTest {
     @Test
     void rejectsMoreThan20Lines() {
         List<OrderItem> items = IntStream.range(0, Order.MAX_ITEMS + 1)
-                .mapToObj(i -> new OrderItem(UUID.randomUUID(), "P" + i, BigDecimal.TEN, 1))
+                .mapToObj(i -> new OrderItem(UUID.randomUUID(), "P" + i, null, BigDecimal.TEN, 1))
                 .toList();
 
         assertThatThrownBy(() -> Order.place(userId, items, PaymentMethod.E_WALLET, T0))
@@ -59,7 +61,7 @@ class OrderTest {
 
     @Test
     void rejectsSameProductTwice() {
-        var items = List.of(OrderItem.of(keyboard, 1), OrderItem.of(keyboard, 2));
+        var items = List.of(OrderItem.of(bottle, 1), OrderItem.of(bottle, 2));
 
         assertThatThrownBy(() -> Order.place(userId, items, PaymentMethod.E_WALLET, T0))
                 .isInstanceOf(InvalidOrderException.class)
@@ -67,9 +69,28 @@ class OrderTest {
     }
 
     @Test
+    void rejectsSameProductAndSizeTwice() {
+        var items = List.of(OrderItem.of(shoes, "41", 1), OrderItem.of(shoes, "41", 2));
+
+        assertThatThrownBy(() -> Order.place(userId, items, PaymentMethod.E_WALLET, T0))
+                .isInstanceOf(InvalidOrderException.class)
+                .hasMessageContaining("size 41");
+    }
+
+    @Test
+    void sameProductInDifferentSizesIsTwoLines() {
+        var items = List.of(OrderItem.of(shoes, "41", 1), OrderItem.of(shoes, "42", 1));
+
+        Order order = Order.place(userId, items, PaymentMethod.E_WALLET, T0);
+
+        assertThat(order.getItems()).extracting(OrderItem::size).containsExactly("41", "42");
+        assertThat(order.getTotalAmount()).isEqualByComparingTo("2580000");
+    }
+
+    @Test
     void rejectsQuantityOutOfRange() {
-        assertThatThrownBy(() -> OrderItem.of(keyboard, 0)).isInstanceOf(InvalidOrderException.class);
-        assertThatThrownBy(() -> OrderItem.of(keyboard, 100)).isInstanceOf(InvalidOrderException.class);
+        assertThatThrownBy(() -> OrderItem.of(bottle, 0)).isInstanceOf(InvalidOrderException.class);
+        assertThatThrownBy(() -> OrderItem.of(bottle, 100)).isInstanceOf(InvalidOrderException.class);
     }
 
     @Test
@@ -160,7 +181,7 @@ class OrderTest {
     void itemsCannotBeModifiedFromOutside() {
         Order order = newOrder();
 
-        assertThatThrownBy(() -> order.getItems().add(OrderItem.of(mouse, 1)))
+        assertThatThrownBy(() -> order.getItems().add(OrderItem.of(bottle, 1)))
                 .isInstanceOf(UnsupportedOperationException.class);
         assertThat(order.getItems()).hasSize(2);
     }

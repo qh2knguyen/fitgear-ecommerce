@@ -65,7 +65,7 @@ Lỗi validate có thêm danh sách field:
 | Identity | `GET /auth/validate` | service nội bộ (JWT bất kỳ hợp lệ) | 200 |
 | Identity | `GET /users/me` | CUSTOMER, ADMIN | 200 |
 | Identity | `GET /users?page=0&size=10` | ADMIN (thêm ở M1 để minh hoạ 403) | 200 |
-| Order | `GET /products` | CUSTOMER, ADMIN | 200 |
+| Order | `GET /products?category=` | CUSTOMER, ADMIN | 200 |
 | Order | `POST /orders` | CUSTOMER | 201 |
 | Order | `GET /orders` | CUSTOMER (đơn của mình) | 200 |
 | Order | `GET /orders/{id}` | CUSTOMER (chủ đơn), ADMIN | 200 |
@@ -139,28 +139,48 @@ mặc định `admin@ecommerce.local` / `Admin@12345`.
 
 ### Order
 
-#### `GET /products`
+#### `GET /products?category=FOOTWEAR`
 
-Dữ liệu mẫu seed bằng Flyway.
+Danh mục sản phẩm của shop FitGear (gym, fitness, sport), seed bằng Flyway (`V2`, `V3__fitness_catalogue.sql`), sắp theo tên.
+`category` không bắt buộc; giá trị lạ → 400 `VALIDATION_ERROR`.
+
+| `category` | Nhóm | Ví dụ |
+| --- | --- | --- |
+| `APPAREL` | Quần áo | áo thun tập, quần short chạy bộ, áo bra thể thao |
+| `FOOTWEAR` | Giày | giày chạy bộ, giày tập gym |
+| `EQUIPMENT` | Dụng cụ tập | tạ tay, thảm yoga, dây kháng lực, dây nhảy |
+| `ACCESSORIES` | Phụ kiện | găng tay, bình nước, đai lưng |
+
+`sizes`: các size khách phải chọn một khi đặt hàng; mảng rỗng = một cỡ, không chọn size.
 
 ```json
 // 200
 [
-  { "id": "a1b2…", "name": "Bàn phím cơ K87", "description": "Switch red, 87 phím", "price": 1290000, "imageUrl": "/img/k87.png" }
+  { "id": "…0005", "name": "Giày chạy bộ đệm êm", "description": "Đế EVA êm chân, mũ giày dệt thoáng khí", "price": 1490000,
+    "imageUrl": "/img/products/running-shoes.png", "category": "FOOTWEAR", "sizes": ["39", "40", "41", "42", "43", "44"] },
+  { "id": "…0001", "name": "Tạ tay bọc cao su 5 kg", "description": "Cặp 2 quả, tay cầm nhám chống trơn", "price": 450000,
+    "imageUrl": "/img/products/dumbbell-5kg.png", "category": "EQUIPMENT", "sizes": [] }
 ]
 ```
+
+ID cố định `00000000-0000-4000-8000-0000000000NN` (NN = 01–12). Postman và JMeter dùng `…0001` (tạ tay) và `…0002` (bình nước), đều không có size.
 
 #### `POST /orders`
 
 ```json
 // request
 {
-  "items": [ { "productId": "a1b2…", "quantity": 2 } ],
+  "items": [
+    { "productId": "…0005", "size": "42", "quantity": 1 },
+    { "productId": "…0001", "quantity": 2 }
+  ],
   "paymentMethod": "CREDIT_CARD"
 }
 ```
 
-- `items`: 1–20 phần tử, `quantity` 1–99, không trùng `productId`.
+- `items`: 1–20 phần tử, `quantity` 1–99, không trùng cặp (`productId`, `size`): cùng một áo size M và size L là 2 dòng hợp lệ.
+- `size`: bắt buộc với sản phẩm có `sizes`, phải là một giá trị trong đó (không phân biệt hoa thường); bỏ trống với sản phẩm một cỡ.
+  Sai → 400 `VALIDATION_ERROR` (message ví dụ `Product … needs a size, one of [39, 40, …]`).
 - `paymentMethod`: `CREDIT_CARD` | `E_WALLET` | `BANK_TRANSFER`.
 - Giá lấy từ bảng product phía server, không tin giá client gửi.
 - Xử lý: Feign gọi Identity xác thực user → lưu đơn `PENDING` → publish `order.created`.
@@ -172,9 +192,10 @@ Dữ liệu mẫu seed bằng Flyway.
   "userId": "3f1c…",
   "status": "PENDING",
   "paymentMethod": "CREDIT_CARD",
-  "totalAmount": 2580000,
+  "totalAmount": 2390000,
   "items": [
-    { "productId": "a1b2…", "productName": "Bàn phím cơ K87", "unitPrice": 1290000, "quantity": 2, "subtotal": 2580000 }
+    { "productId": "…0005", "productName": "Giày chạy bộ đệm êm", "size": "42", "unitPrice": 1490000, "quantity": 1, "subtotal": 1490000 },
+    { "productId": "…0001", "productName": "Tạ tay bọc cao su 5 kg", "size": null, "unitPrice": 450000, "quantity": 2, "subtotal": 900000 }
   ],
   "failureReason": null,
   "cancelReason": null,
@@ -183,7 +204,7 @@ Dữ liệu mẫu seed bằng Flyway.
 }
 ```
 
-Lỗi: 400 (body sai, hoặc trùng `productId`), 401 `UNAUTHORIZED` (Identity không xác nhận được user của token),
+Lỗi: 400 (body sai, trùng `productId` + `size`, thiếu/sai size), 401 `UNAUTHORIZED` (Identity không xác nhận được user của token),
 403 (không phải CUSTOMER), 404 `PRODUCT_NOT_FOUND`, 503 `IDENTITY_UNAVAILABLE`.
 
 #### `GET /orders?page=0&size=10&status=PAID`

@@ -21,8 +21,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * POST /orders: verify the user with Identity, price the lines from the product table, save the order as
- * PENDING, publish OrderCreatedEvent.
+ * POST /orders: verify the user with Identity, price the lines from the product table and check their
+ * sizes, save the order as PENDING, publish OrderCreatedEvent.
  * <p>
  * Not {@code @Transactional} on purpose: the Identity call must not hold a database connection, and
  * saving the order is a single write that the repository does atomically.
@@ -58,7 +58,7 @@ public class CreateOrderCommandHandler {
             if (product == null) {
                 throw new ProductNotFoundException(line.productId());
             }
-            return OrderItem.of(product, line.quantity());
+            return OrderItem.of(product, line.size(), line.quantity());
         }).toList();
 
         Instant now = clock.instant();

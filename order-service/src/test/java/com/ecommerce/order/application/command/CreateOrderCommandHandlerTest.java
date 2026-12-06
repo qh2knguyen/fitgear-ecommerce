@@ -6,6 +6,8 @@ import com.ecommerce.order.application.port.UserVerifier;
 import com.ecommerce.order.application.view.OrderView;
 import com.ecommerce.order.domain.event.OrderCreatedEvent;
 import com.ecommerce.order.domain.exception.ProductNotFoundException;
+import com.ecommerce.order.domain.exception.InvalidOrderException;
+import com.ecommerce.order.domain.model.ProductCategory;
 import com.ecommerce.order.domain.model.Order;
 import com.ecommerce.order.domain.model.OrderStatus;
 import com.ecommerce.order.domain.model.PaymentMethod;
@@ -53,7 +55,8 @@ class CreateOrderCommandHandlerTest {
     private CreateOrderCommandHandler handler;
 
     private final UUID userId = UUID.randomUUID();
-    private final Product keyboard = new Product(UUID.randomUUID(), "Keyboard", null, new BigDecimal("1290000"), null);
+    private final Product shoes = new Product(UUID.randomUUID(), "Giày chạy bộ", null, new BigDecimal("1290000"),
+            null, ProductCategory.FOOTWEAR, List.of("40", "41", "42"));
 
     @BeforeEach
     void setUp() {
@@ -63,10 +66,10 @@ class CreateOrderCommandHandlerTest {
 
     @Test
     void savesPendingOrderPricedFromCatalogueAndPublishesEvent() {
-        when(productRepository.findAllByIds(List.of(keyboard.id()))).thenReturn(List.of(keyboard));
+        when(productRepository.findAllByIds(List.of(shoes.id()))).thenReturn(List.of(shoes));
         when(orderRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(keyboard.id(), 2)),
+        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(shoes.id(), "42", 2)),
                 PaymentMethod.CREDIT_CARD);
         OrderView view = handler.handle(command);
 
@@ -74,7 +77,8 @@ class CreateOrderCommandHandlerTest {
         assertThat(view.userId()).isEqualTo(userId);
         assertThat(view.totalAmount()).isEqualByComparingTo("2580000");
         assertThat(view.items()).singleElement().satisfies(item -> {
-            assertThat(item.productName()).isEqualTo("Keyboard");
+            assertThat(item.productName()).isEqualTo("Giày chạy bộ");
+            assertThat(item.size()).isEqualTo("42");
             assertThat(item.unitPrice()).isEqualByComparingTo("1290000");
         });
 
@@ -91,7 +95,7 @@ class CreateOrderCommandHandlerTest {
         UUID unknown = UUID.randomUUID();
         when(productRepository.findAllByIds(anyCollection())).thenReturn(List.of());
 
-        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(unknown, 1)),
+        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(unknown, null, 1)),
                 PaymentMethod.E_WALLET);
 
         assertThatThrownBy(() -> handler.handle(command))
@@ -102,10 +106,24 @@ class CreateOrderCommandHandlerTest {
     }
 
     @Test
+    void missingSizeIsRejectedAndSavesNothing() {
+        when(productRepository.findAllByIds(List.of(shoes.id()))).thenReturn(List.of(shoes));
+
+        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(shoes.id(), null, 1)),
+                PaymentMethod.E_WALLET);
+
+        assertThatThrownBy(() -> handler.handle(command))
+                .isInstanceOf(InvalidOrderException.class)
+                .hasMessageContaining("needs a size");
+        verify(orderRepository, never()).save(any(Order.class));
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
     void identityDownStopsBeforeTouchingTheDatabase() {
         doThrow(new IdentityUnavailableException(new RuntimeException("timeout"))).when(userVerifier).verify(userId);
 
-        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(keyboard.id(), 1)),
+        var command = new CreateOrderCommand(userId, List.of(new CreateOrderCommand.Line(shoes.id(), "41", 1)),
                 PaymentMethod.E_WALLET);
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(IdentityUnavailableException.class);

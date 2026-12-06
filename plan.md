@@ -16,6 +16,7 @@
 ## 1. Yêu cầu đề bài (tóm tắt)
 
 Hệ thống E-Commerce cho phép: đăng ký, đăng nhập, tạo đơn hàng, thanh toán, theo dõi trạng thái đơn.
+Lĩnh vực (chốt 06/12): shop **FitGear** bán đồ gym, fitness, sport; sản phẩm có danh mục (`APPAREL`, `FOOTWEAR`, `EQUIPMENT`, `ACCESSORIES`) và size.
 
 | Hạng mục | Yêu cầu |
 | --- | --- |
@@ -89,7 +90,7 @@ Payment có cấu hình `payment.simulate-delay-ms` và `payment.failure-rate` �
 | Identity | `POST /auth/login` | public |
 | Identity | `GET /auth/validate` | service nội bộ |
 | Identity | `GET /users/me` | CUSTOMER, ADMIN |
-| Order | `GET /products` (dữ liệu mẫu seed sẵn) | CUSTOMER, ADMIN |
+| Order | `GET /products?category=` (dữ liệu mẫu seed sẵn, có danh mục và size) | CUSTOMER, ADMIN |
 | Order | `POST /orders` | CUSTOMER |
 | Order | `GET /orders` (của mình) | CUSTOMER |
 | Order | `GET /orders/{id}` | CUSTOMER (chủ đơn), ADMIN |
@@ -211,11 +212,14 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M5. Frontend + Gateway (14–18/12)
 
+- [x] (06/12) Đổi lĩnh vực sang FitGear (gym/fitness/sport): migration `V3__fitness_catalogue.sql` (12 sản phẩm, `category`, `sizes`, `order_items.size`), `GET /products?category=`, `size` trong `POST /orders`; cập nhật test, Postman, docs. Prompt thiết kế: [docs/design/stitch-prompts.md](docs/design/stitch-prompts.md)
+- [ ] Thiết kế UI bằng Google Stitch, lưu ảnh vào `docs/design/screens/`, điền token màu
+
 - [ ] Module `api-gateway` (Spring Cloud Gateway), route tới 3 service, cấu hình CORS
 - [ ] Khởi tạo `frontend/`: React + Vite + TypeScript, React Router, Ant Design, TanStack Query
 - [ ] Axios instance: gắn JWT; 401 → chuyển về trang đăng nhập
 - [ ] Màn hình Đăng ký, Đăng nhập (validate form, báo lỗi)
-- [ ] Màn hình Tạo đơn: chọn sản phẩm mẫu, số lượng, phương thức thanh toán
+- [ ] Màn hình Sản phẩm + giỏ: tab danh mục, chọn size (bắt buộc với sản phẩm có size), số lượng, phương thức thanh toán
 - [ ] Màn hình Đơn của tôi + Chi tiết đơn (tự làm mới trạng thái vài giây/lần, nút hủy)
 - [ ] Trang Admin xem mọi đơn, chặn route theo role
 - [ ] Hiển thị thông báo khi Payment lỗi (fallback CB) thay vì màn hình trắng

@@ -1,6 +1,7 @@
 # E-Commerce Microservices
 
-Bài final Java Fasttrack: Identity / Order / Payment, JWT, Clean Architecture + DDD, Saga qua Kafka, Resilience4j, JMeter.
+Bài final Java Fasttrack: **FitGear**, shop đồ gym, fitness, sport (quần áo, giày, dụng cụ tập, phụ kiện).
+Identity / Order / Payment, JWT, Clean Architecture + DDD, Saga qua Kafka, Resilience4j, JMeter.
 Kế hoạch và tiến độ: [plan.md](plan.md). Thiết kế: [docs/](docs/).
 
 > README đầy đủ (chạy toàn hệ thống bằng 1 lệnh, tài khoản mẫu, JMeter) sẽ hoàn thiện ở M7.
@@ -53,7 +54,7 @@ Kiểm tra: `http://localhost:808{1,2,3}/actuator/health` và `/swagger-ui.html`
 ```
 common-security/   JWT, JwtAuthFilter, SecurityConfig, xử lý lỗi dùng chung
 identity-service/  đăng ký, đăng nhập, cấp + xác thực JWT
-order-service/     sản phẩm, đơn hàng (CQRS nhẹ), Saga
+order-service/     sản phẩm (danh mục, size), đơn hàng (CQRS nhẹ), Saga
 payment-service/   thanh toán giả lập, hoàn tiền
 docker/            script init Postgres
 docs/              kiến trúc, API, event, async, wireframe

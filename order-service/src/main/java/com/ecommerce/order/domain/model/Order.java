@@ -63,13 +63,18 @@ public class Order {
         if (items.size() > MAX_ITEMS) {
             throw new InvalidOrderException("An order can have at most " + MAX_ITEMS + " items");
         }
-        Set<UUID> productIds = new HashSet<>();
+        // The same product may appear in different sizes (a shirt in M and in L), but not twice in one size.
+        Set<LineKey> lines = new HashSet<>();
         for (OrderItem item : items) {
-            if (!productIds.add(item.productId())) {
-                throw new InvalidOrderException("Product " + item.productId() + " appears more than once");
+            if (!lines.add(new LineKey(item.productId(), item.size()))) {
+                throw new InvalidOrderException("Product " + item.productId()
+                        + (item.size() == null ? "" : " size " + item.size()) + " appears more than once");
             }
         }
         return items;
+    }
+
+    private record LineKey(UUID productId, String size) {
     }
 
     /**

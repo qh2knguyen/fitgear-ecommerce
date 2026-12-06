@@ -75,7 +75,8 @@ public class JpaOrderRepository implements OrderRepository {
 
     private static OrderJpaEntity newEntity(Order order) {
         List<OrderItemEmbeddable> items = order.getItems().stream()
-                .map(i -> new OrderItemEmbeddable(i.productId(), i.productName(), i.unitPrice(), i.quantity()))
+                .map(i -> new OrderItemEmbeddable(i.productId(), i.productName(), i.size(), i.unitPrice(),
+                        i.quantity()))
                 .toList();
         return new OrderJpaEntity(order.getId(), order.getUserId(), order.getPaymentMethod(),
                 order.getTotalAmount(), items, order.getCreatedAt());
@@ -83,7 +84,8 @@ public class JpaOrderRepository implements OrderRepository {
 
     private static Order toDomain(OrderJpaEntity e) {
         List<OrderItem> items = e.getItems().stream()
-                .map(i -> new OrderItem(i.getProductId(), i.getProductName(), i.getUnitPrice(), i.getQuantity()))
+                .map(i -> new OrderItem(i.getProductId(), i.getProductName(), i.getSize(), i.getUnitPrice(),
+                        i.getQuantity()))
                 .toList();
         return Order.restore(e.getId(), e.getUserId(), e.getStatus(), e.getPaymentMethod(), items,
                 e.getFailureReason(), e.getCancelReason(), e.getCreatedAt(), e.getUpdatedAt());

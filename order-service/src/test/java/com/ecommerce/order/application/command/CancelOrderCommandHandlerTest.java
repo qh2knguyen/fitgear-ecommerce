@@ -52,7 +52,7 @@ class CancelOrderCommandHandlerTest {
     @BeforeEach
     void setUp() {
         handler = new CancelOrderCommandHandler(orderRepository, eventPublisher, Clock.fixed(NOW, ZoneOffset.UTC));
-        order = Order.place(ownerId, List.of(new OrderItem(UUID.randomUUID(), "Keyboard", BigDecimal.TEN, 1)),
+        order = Order.place(ownerId, List.of(new OrderItem(UUID.randomUUID(), "Bình nước thể thao", null, BigDecimal.TEN, 1)),
                 PaymentMethod.CREDIT_CARD, Instant.parse("2026-12-04T09:00:00Z"));
     }
 

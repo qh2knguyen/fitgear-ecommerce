@@ -39,7 +39,7 @@ class PaymentResultCommandHandlerTest {
     @BeforeEach
     void setUp() {
         handler = new PaymentResultCommandHandler(orderRepository, Clock.fixed(NOW, ZoneOffset.UTC));
-        order = Order.place(UUID.randomUUID(), List.of(new OrderItem(UUID.randomUUID(), "Keyboard", BigDecimal.TEN, 1)),
+        order = Order.place(UUID.randomUUID(), List.of(new OrderItem(UUID.randomUUID(), "Bình nước thể thao", null, BigDecimal.TEN, 1)),
                 PaymentMethod.CREDIT_CARD, Instant.parse("2026-12-09T10:00:00Z"));
     }
 

@@ -21,6 +21,7 @@ import com.ecommerce.order.domain.exception.InvalidOrderStateException;
 import com.ecommerce.order.domain.exception.OrderAccessDeniedException;
 import com.ecommerce.order.domain.model.OrderStatus;
 import com.ecommerce.order.domain.model.PaymentMethod;
+import com.ecommerce.order.domain.model.ProductCategory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -57,7 +59,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OrderWebTest {
 
     private static final String CREATE_BODY = """
-            { "items": [ { "productId": "00000000-0000-4000-8000-000000000001", "quantity": 2 } ],
+            { "items": [ { "productId": "00000000-0000-4000-8000-000000000001", "quantity": 2 },
+                         { "productId": "00000000-0000-4000-8000-000000000005", "size": "42", "quantity": 1 } ],
               "paymentMethod": "CREDIT_CARD" }
             """;
 
@@ -85,7 +88,7 @@ class OrderWebTest {
     }
 
     private OrderView order(OrderStatus status) {
-        var item = new OrderItemView(UUID.randomUUID(), "Keyboard", new BigDecimal("1290000"), 2,
+        var item = new OrderItemView(UUID.randomUUID(), "Giày chạy bộ đệm êm", "42", new BigDecimal("1290000"), 2,
                 new BigDecimal("2580000"));
         Instant now = Instant.parse("2026-12-04T09:00:00Z");
         return new OrderView(orderId, userId, status, PaymentMethod.CREDIT_CARD, new BigDecimal("2580000"),
@@ -101,13 +104,34 @@ class OrderWebTest {
 
     @Test
     void customerSeesProducts() throws Exception {
-        when(listProducts.handle()).thenReturn(List.of(new ProductView(UUID.randomUUID(), "Keyboard", "87 keys",
-                new BigDecimal("1290000"), "/img/k87.png")));
+        when(listProducts.handle(null)).thenReturn(List.of(new ProductView(UUID.randomUUID(),
+                "Giày chạy bộ đệm êm", "Đế EVA", new BigDecimal("1490000"), "/img/products/running-shoes.png",
+                ProductCategory.FOOTWEAR, List.of("41", "42"))));
 
         mvc.perform(get("/products").header("Authorization", bearer(Roles.CUSTOMER)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Keyboard"))
-                .andExpect(jsonPath("$[0].price").value(1290000));
+                .andExpect(jsonPath("$[0].name").value("Giày chạy bộ đệm êm"))
+                .andExpect(jsonPath("$[0].price").value(1490000))
+                .andExpect(jsonPath("$[0].category").value("FOOTWEAR"))
+                .andExpect(jsonPath("$[0].sizes[1]").value("42"));
+    }
+
+    @Test
+    void productsCanBeFilteredByCategory() throws Exception {
+        when(listProducts.handle(ProductCategory.EQUIPMENT)).thenReturn(List.of());
+
+        mvc.perform(get("/products").param("category", "EQUIPMENT").header("Authorization", bearer(Roles.CUSTOMER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        verify(listProducts).handle(ProductCategory.EQUIPMENT);
+    }
+
+    @Test
+    void unknownCategoryGives400() throws Exception {
+        mvc.perform(get("/products").param("category", "FOOD").header("Authorization", bearer(Roles.CUSTOMER)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        verifyNoInteractions(listProducts);
     }
 
     @Test
@@ -121,7 +145,10 @@ class OrderWebTest {
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.totalAmount").value(2580000))
                 .andExpect(jsonPath("$.items[0].subtotal").value(2580000))
+                .andExpect(jsonPath("$.items[0].size").value("42"))
                 .andExpect(jsonPath("$.payment").doesNotExist());
+        verify(createOrder).handle(argThat(c -> c.items().get(0).size() == null
+                && "42".equals(c.items().get(1).size())));
     }
 
     @Test

@@ -16,6 +16,10 @@ public class OrderItemEmbeddable {
     @Column(name = "product_name", nullable = false)
     private String productName;
 
+    /** Null for one-size products (and for orders placed before sizes existed). */
+    @Column(name = "size", length = 10)
+    private String size;
+
     @Column(name = "unit_price", nullable = false, precision = 15, scale = 0)
     private BigDecimal unitPrice;
 
@@ -25,9 +29,10 @@ public class OrderItemEmbeddable {
     protected OrderItemEmbeddable() {
     }
 
-    OrderItemEmbeddable(UUID productId, String productName, BigDecimal unitPrice, int quantity) {
+    OrderItemEmbeddable(UUID productId, String productName, String size, BigDecimal unitPrice, int quantity) {
         this.productId = productId;
         this.productName = productName;
+        this.size = size;
         this.unitPrice = unitPrice;
         this.quantity = quantity;
     }
@@ -38,6 +43,10 @@ public class OrderItemEmbeddable {
 
     String getProductName() {
         return productName;
+    }
+
+    String getSize() {
+        return size;
     }
 
     BigDecimal getUnitPrice() {

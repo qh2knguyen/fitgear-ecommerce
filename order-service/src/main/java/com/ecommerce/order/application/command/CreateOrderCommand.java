@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Place an order for {@code userId}. Only product ids and quantities come from the client: prices are
- * read from the product table.
+ * Place an order for {@code userId}. Only product ids, sizes and quantities come from the client: prices
+ * are read from the product table.
  */
 public record CreateOrderCommand(UUID userId, List<Line> items, PaymentMethod paymentMethod) {
 
@@ -15,6 +15,7 @@ public record CreateOrderCommand(UUID userId, List<Line> items, PaymentMethod pa
         items = items == null ? List.of() : List.copyOf(items);
     }
 
-    public record Line(UUID productId, int quantity) {
+    /** {@code size} is null for one-size products. */
+    public record Line(UUID productId, String size, int quantity) {
     }
 }

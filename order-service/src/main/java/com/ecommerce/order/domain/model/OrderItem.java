@@ -8,9 +8,9 @@ import java.util.UUID;
 
 /**
  * One line of an order. Value object: the product name and price are copied when the order is placed,
- * so later price changes do not alter existing orders.
+ * so later price changes do not alter existing orders. {@code size} is null for one-size products.
  */
-public record OrderItem(UUID productId, String productName, BigDecimal unitPrice, int quantity) {
+public record OrderItem(UUID productId, String productName, String size, BigDecimal unitPrice, int quantity) {
 
     public static final int MIN_QUANTITY = 1;
     public static final int MAX_QUANTITY = 99;
@@ -28,9 +28,18 @@ public record OrderItem(UUID productId, String productName, BigDecimal unitPrice
         }
     }
 
-    /** A line for {@code quantity} units of {@code product} at its current price. */
+    /** A line for a one-size product. */
     public static OrderItem of(Product product, int quantity) {
-        return new OrderItem(product.id(), product.name(), product.price(), quantity);
+        return of(product, null, quantity);
+    }
+
+    /**
+     * A line for {@code quantity} units of {@code product} in {@code size}, at the product's current price.
+     *
+     * @throws InvalidOrderException when the size does not fit the product (see {@link Product#resolveSize})
+     */
+    public static OrderItem of(Product product, String size, int quantity) {
+        return new OrderItem(product.id(), product.name(), product.resolveSize(size), product.price(), quantity);
     }
 
     public BigDecimal subtotal() {

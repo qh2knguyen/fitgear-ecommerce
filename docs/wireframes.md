@@ -1,12 +1,12 @@
 # Wireframe 6 màn hình frontend
 
-React + Vite + TypeScript, Ant Design. Layout chung sau khi đăng nhập: header có logo, menu theo role, tên user, nút Đăng xuất.
+Shop **FitGear**: đồ gym, fitness, sport (quần áo, giày, dụng cụ tập, phụ kiện). React + Vite + TypeScript, Ant Design. Layout chung sau khi đăng nhập: header có logo, menu theo role, tên user, nút Đăng xuất.
 
 | # | Màn hình | Route | Role |
 | --- | --- | --- | --- |
 | 1 | Đăng nhập | `/login` | public |
 | 2 | Đăng ký | `/register` | public |
-| 3 | Tạo đơn (danh sách sản phẩm + giỏ) | `/` | CUSTOMER |
+| 3 | Sản phẩm (lọc danh mục, chọn size) + giỏ | `/` | CUSTOMER |
 | 4 | Đơn của tôi | `/orders` | CUSTOMER |
 | 5 | Chi tiết đơn | `/orders/:id` | CUSTOMER (chủ đơn), ADMIN |
 | 6 | Admin: tất cả đơn | `/admin/orders` | ADMIN |
@@ -22,7 +22,7 @@ Quy tắc chung:
 
 ```
 +--------------------------------------------------+
-|                  E-Commerce Shop                 |
+|                     FitGear                      |
 |                                                  |
 |        +------------------------------+          |
 |        |  Đăng nhập                   |          |
@@ -62,28 +62,32 @@ Quy tắc chung:
 - Validate: mật khẩu ≥ 8 ký tự, nhập lại phải khớp. 409 → "Email đã được sử dụng" ở field Email.
 - Thành công → thông báo, chuyển `/login` với email điền sẵn.
 
-## 3. Tạo đơn `/`
+## 3. Sản phẩm + giỏ `/`
 
 ```
 +----------------------------------------------------------------------+
-| [Logo] Sản phẩm | Đơn của tôi                      alice  [Đăng xuất] |
+| [Logo] FitGear  Sản phẩm | Đơn của tôi             alice  [Đăng xuất] |
 +----------------------------------------------------------------------+
-| Sản phẩm                                        | Giỏ hàng           |
-| +-----------+ +-----------+ +-----------+       | K87 x2   2.580.000 |
-| |  [ảnh]    | |  [ảnh]    | |  [ảnh]    |       | Chuột M1 x1 490.000|
-| | Bàn phím  | | Chuột M1  | | Tai nghe  |       |   [-] [+] [xoá]    |
-| | 1.290.000 | |  490.000  | | 890.000   |       | ------------------ |
-| | SL [-1+]  | | SL [-1+]  | | SL [-1+]  |       | Tổng: 3.070.000 đ  |
-| | [Thêm]    | | [Thêm]    | | [Thêm]    |       |                    |
-| +-----------+ +-----------+ +-----------+       | Thanh toán:        |
-|                                                 | (o) Thẻ tín dụng   |
-|                                                 | ( ) Ví điện tử     |
-|                                                 | ( ) Chuyển khoản   |
-|                                                 |                    |
-|                                                 | [   Đặt hàng    ]  |
+| [Tất cả] [Quần áo] [Giày] [Dụng cụ tập] [Phụ kiện]  | Giỏ hàng       |
+| +-----------+ +-----------+ +-----------+           | Giày chạy bộ   |
+| |  [ảnh]    | |  [ảnh]    | |  [ảnh]    |           |  Size 42  x1   |
+| | Giày chạy | | Áo thun   | | Tạ tay    |           |    1.490.000   |
+| | bộ đệm êm | | tập gym   | | 5 kg      |           | Tạ tay 5 kg x2 |
+| | 1.490.000 | |  250.000  | |  450.000  |           |      900.000   |
+| | Size [42v]| | Size [M v]| | (một cỡ)  |           |  [-] [+] [xoá] |
+| | SL [-1+]  | | SL [-1+]  | | SL [-1+]  |           | -------------- |
+| | [Thêm]    | | [Thêm]    | | [Thêm]    |           | Tổng 2.390.000 |
+| +-----------+ +-----------+ +-----------+           | Thanh toán:    |
+|                                                     | (o) Thẻ tín dụng|
+|                                                     | ( ) Ví điện tử |
+|                                                     | ( ) Chuyển khoản|
+|                                                     | [  Đặt hàng  ] |
 +----------------------------------------------------------------------+
 ```
 
+- Tab danh mục gọi `GET /products?category=...` (Tất cả = không truyền `category`).
+- Sản phẩm có `sizes` hiện ô chọn size; chưa chọn size thì nút Thêm bị khoá. Sản phẩm một cỡ không có ô này.
+- Giỏ gộp dòng theo cặp (sản phẩm, size): thêm cùng áo size M lần nữa thì tăng số lượng, size L thành dòng mới.
 - Nút Đặt hàng bị khoá khi giỏ rỗng. Thành công → chuyển `/orders/:id` (đơn đang `PENDING`).
 - 503 `IDENTITY_UNAVAILABLE` → Alert "Hệ thống đang bận, thử lại sau".
 
@@ -121,9 +125,10 @@ Quy tắc chung:
 |                                                                      |
 | +---------------------+---------+----+-----------+                   |
 | | Sản phẩm            | Đơn giá | SL | Thành tiền|                   |
-| | Bàn phím cơ K87     |1.290.000|  2 | 2.580.000 |                   |
+| | Giày chạy bộ (42)   |1.490.000|  1 | 1.490.000 |                   |
+| | Tạ tay 5 kg         |  450.000|  2 |   900.000 |                   |
 | +---------------------+---------+----+-----------+                   |
-|                                    Tổng: 2.580.000 đ                 |
+|                                    Tổng: 2.390.000 đ                 |
 |                                                                      |
 | Thanh toán                                                           |
 |   Phương thức: Thẻ tín dụng   Trạng thái: SUCCESS                    |
