@@ -215,11 +215,11 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 - [x] (06/12) Đổi lĩnh vực sang FitGear (gym/fitness/sport): migration `V3__fitness_catalogue.sql` (12 sản phẩm, `category`, `sizes`, `order_items.size`), `GET /products?category=`, `size` trong `POST /orders`; cập nhật test, Postman, docs.
 - [x] (07/12) Bỏ Google Stitch (kết quả "mùi AI"), chuyển sang skill UI UX Pro Max: cài vào `.claude/skills/` bằng `npx ui-ux-pro-max-cli init --ai claude` (CLI 2.15.0); đổi Ant Design → Tailwind + shadcn/ui (skill hỗ trợ trực tiếp). Prompt từng bước: [docs/design/ui-ux-pro-max-prompts.md](docs/design/ui-ux-pro-max-prompts.md)
-- [ ] Prompt 0: design system `docs/design/design-system/fitgear/MASTER.md` + `tokens.css` + `preview.html` (nền sáng, header gần đen, nhấn cam, font hỗ trợ tiếng Việt, đạt WCAG AA)
-- [ ] Prompt 1: file ghi đè theo trang `pages/` (auth, shop, orders, order-detail, admin-orders)
+- [x] (07/12) Prompt 0: design system `docs/design/design-system/fitgear/MASTER.md` + `tokens.css` + `preview.html` (nền sáng, header gần đen, nhấn cam, font hỗ trợ tiếng Việt, đạt WCAG AA)
+- [x] (07/12) Prompt 1: file ghi đè theo trang `pages/` (auth, shop, orders, order-detail, admin-orders)
 - [ ] Module `api-gateway` (Spring Cloud Gateway), route tới 3 service, cấu hình CORS (làm song song với các prompt giao diện)
-- [ ] Prompt 2: khởi tạo `frontend/` (Vite + React + TS, Tailwind 4, shadcn/ui, React Router, TanStack Query, Axios), theme từ `tokens.css`, header + component dùng chung, dữ liệu giả, trang duyệt `/dev/design`
-- [ ] Prompt 3: màn hình Đăng ký, Đăng nhập (validate form, lỗi server gắn vào đúng ô, biến thể sai mật khẩu / hết phiên)
+- [x] (07/12) Prompt 2: khởi tạo `frontend/` (Vite + React + TS, Tailwind 4, shadcn/ui, React Router, TanStack Query, Axios), theme từ `tokens.css`, header + component dùng chung, dữ liệu giả, trang duyệt `/dev/design`
+- [x] (07/12) Prompt 3: màn hình Đăng ký, Đăng nhập (validate form, lỗi server gắn vào đúng ô, biến thể sai mật khẩu / hết phiên); đã test thật với identity-service qua cấu hình preview `frontend-identity` (Vite proxy `/api` → :8081, vì chưa có Gateway)
 - [ ] Prompt 4: màn hình Sản phẩm + giỏ: tab danh mục, chọn size (bắt buộc với sản phẩm có size), số lượng, phương thức thanh toán, giỏ rỗng, lỗi 503
 - [ ] Prompt 5–6: màn hình Đơn của tôi + Chi tiết đơn (tự làm mới khi PENDING, nút hủy, đủ biến thể PAID/PENDING/FAILED/CANCELLED; Payment lỗi (fallback CB) hiện Alert trong thẻ thay vì màn hình trắng)
 - [ ] Prompt 7: trang Admin xem mọi đơn, trang 403/404
