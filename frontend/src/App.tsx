@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Wordmark } from '@/components/Wordmark'
+import LoginPage from '@/features/auth/LoginPage'
+import RegisterPage from '@/features/auth/RegisterPage'
 
 // Chỉ có ở chế độ dev: khi build, nhánh này bị loại bỏ cùng toàn bộ src/dev/.
 const DesignPage = import.meta.env.DEV ? lazy(() => import('./dev/DesignPage')) : null
@@ -20,6 +22,8 @@ function ComingSoon() {
 export default function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       {DesignPage && (
         <Route
           path="/dev/design"

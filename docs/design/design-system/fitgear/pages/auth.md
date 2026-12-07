@@ -20,7 +20,8 @@
 - Wordmark `FIT` + `GEAR` (`#F97316`), Barlow Condensed 700, 48px, chữ HOA.
 - Dưới wordmark một câu duy nhất: **"Trang bị cho mọi buổi tập"**, Barlow Condensed 600, 30px, `#FAFAFA`. Không thêm câu nào khác.
 - Hoạ tiết hình học: **SVG inline**, `aria-hidden="true"`, chiếm nửa trên panel:
-  lưới đường chéo 45° nét 1px `#27272A`, cách 32px, cộng 3 thanh chéo dày 12px song song: 2 thanh `#3F3F46`, 1 thanh `#F97316`.
+  lưới đường chéo 45° nét 1px `#27272A` (`--fg-header-hover`), cách 32px, cộng 3 thanh chéo dày 12px song song:
+  2 thanh `#3F3F46` (`--fg-header-pattern`), 1 thanh `#F97316` (`--fg-orange`).
   Chỉ màu phẳng, không gradient, không blur, không ảnh người, không ảnh sản phẩm.
 
 ## Khác MASTER
@@ -34,8 +35,11 @@
 
 ## Form
 
-**Đăng nhập:** Email (`type="email"`, `autocomplete="email"`), Mật khẩu (`autocomplete="current-password"`).
-**Đăng ký:** Họ tên (`autocomplete="name"`), Email, Mật khẩu (`autocomplete="new-password"`, helper "Tối thiểu 8 ký tự."), Nhập lại mật khẩu.
+**Đăng nhập:** Email (`type="email"`, `autocomplete="username"`, placeholder `you@example.com`), Mật khẩu (`autocomplete="current-password"`).
+**Đăng ký:** Họ tên (`autocomplete="name"`), Email (như trên), Mật khẩu (`autocomplete="new-password"`, helper "Tối thiểu 8 ký tự."), Nhập lại mật khẩu (`autocomplete="new-password"`).
+
+Ô Email dùng `autocomplete="username"` chứ không phải `"email"`: trình quản lý mật khẩu dựa vào cặp `username` + `current-password`/`new-password`
+để nhận ra form đăng nhập/đăng ký, điền và lưu tài khoản (WCAG 2.2 "Accessible Authentication"); `type="email"` vẫn giữ bàn phím email trên mobile.
 
 - Ô mật khẩu có nút hiện/ẩn bên phải trong ô: ghost icon 32px, `Eye`/`EyeOff`, `aria-label="Hiện mật khẩu"`/`"Ẩn mật khẩu"`, `aria-pressed`. Cho phép dán.
 - Validate khi blur, theo MASTER. Thông báo:
@@ -52,7 +56,7 @@
 | Trạng thái | Hiển thị |
 | --- | --- |
 | Đang gửi | Nút: icon `LoaderCircle` xoay + "Đang đăng nhập…" / "Đang tạo tài khoản…", khoá nút và các ô |
-| Phiên hết hạn (bị đẩy về từ 401) | Alert info đầu thẻ: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại." |
+| Phiên hết hạn (bị đẩy về từ 401, `/login?reason=expired`) | Alert **warning** (vàng, icon `TriangleAlert`) đầu thẻ: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại." Vàng thay vì info vì người dùng bị đăng xuất ngoài ý muốn và cần làm lại một việc |
 | Đăng ký thành công | Toast "Tạo tài khoản thành công. Mời bạn đăng nhập." → `/login` với email điền sẵn, focus ô Mật khẩu |
 | Đăng nhập thành công | CUSTOMER → `/`, ADMIN → `/admin/orders` (không toast) |
 

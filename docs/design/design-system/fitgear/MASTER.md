@@ -117,7 +117,7 @@ Ghi chú: xanh lá dùng `#166534` (green-800) thay vì `#15803D` (green-700) v�
 | Loại | Icon lucide | Nền | Viền | Chữ | Tương phản | Dùng khi |
 | --- | --- | --- | --- | --- | --- | --- |
 | info | `Info` | `#EFF6FF` | `#BFDBFE` | `#1E40AF` | **8.01:1** | Đơn đang chờ thanh toán, hướng dẫn |
-| warning | `TriangleAlert` | `#FFFBEB` | `#FDE68A` | `#92400E` | **6.84:1** | Payment không phản hồi (`payment.available = false`), 503 |
+| warning | `TriangleAlert` | `#FFFBEB` | `#FDE68A` | `#92400E` | **6.84:1** | Payment không phản hồi (`payment.available = false`), 503, phiên đăng nhập hết hạn |
 | error | `CircleAlert` | `#FEF2F2` | `#FECACA` | `#991B1B` | **7.60:1** | Lỗi API, đăng nhập sai, thanh toán thất bại |
 
 ---

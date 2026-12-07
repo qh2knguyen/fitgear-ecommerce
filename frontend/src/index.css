@@ -51,6 +51,7 @@
   --color-header-muted: var(--header-muted);
   --color-header-hover: var(--fg-header-hover);
   --color-header-accent: var(--fg-orange);
+  --color-header-pattern: var(--fg-header-pattern);
   --color-price: var(--price);
   --color-skeleton: var(--skeleton);
   --color-scrim: var(--fg-scrim);

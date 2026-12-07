@@ -14,5 +14,14 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Frontend gọi `/api/...`; proxy bỏ tiền tố rồi chuyển tới Gateway (docs/api.md), tránh CORS khi dev.
+    // Gateway chưa có thì trỏ thẳng service: `$env:API_PROXY_TARGET="http://localhost:8081"; npm run dev`.
+    proxy: {
+      '/api': {
+        target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api/, ''),
+      },
+    },
   },
 })

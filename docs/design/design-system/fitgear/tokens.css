@@ -24,6 +24,7 @@
   --fg-header-text: #fafafa;     /* 16.97:1 */
   --fg-header-muted: #a1a1aa;    /* 6.91:1 */
   --fg-header-hover: #27272a;
+  --fg-header-pattern: #3f3f46;  /* thanh chéo trang trí ở panel đăng nhập (pages/auth.md) */
 
   /* ---------- Màu: nhấn cam (duy nhất) ---------- */
   --fg-orange: #f97316;          /* nền nút chính; chữ #18181b trên nó 6.32:1 (chữ trắng chỉ 2.80:1) */

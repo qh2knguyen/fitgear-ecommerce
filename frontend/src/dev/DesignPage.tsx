@@ -28,6 +28,10 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { AuthLayout } from '@/features/auth/AuthLayout'
+import { LoginForm } from '@/features/auth/LoginForm'
+import { RegisterForm } from '@/features/auth/RegisterForm'
+import { authMessages, type RegisterValues } from '@/features/auth/schemas'
 import { categoryLabels, categoryOrder } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 import type { OrderStatus, PaymentStatus } from '@/types/api'
@@ -56,6 +60,17 @@ const toc: { group: string; items: TocItem[] }[] = [
       { id: 's-0i', title: '0i. Thành phần dùng chung' },
     ],
   },
+  {
+    group: '1–2. Đăng nhập, đăng ký',
+    items: [
+      { id: 's-1', title: '1. Đăng nhập' },
+      { id: 's-1a', title: '1a. Đăng nhập — Sai mật khẩu' },
+      { id: 's-1b', title: '1b. Đăng nhập — Hết phiên' },
+      { id: 's-2', title: '2. Đăng ký' },
+      { id: 's-2a', title: '2a. Đăng ký — Lỗi validate' },
+      { id: 's-2b', title: '2b. Đăng ký — Đang gửi' },
+    ],
+  },
 ]
 
 const titleOf = (id: string) => toc.flatMap((g) => g.items).find((i) => i.id === id)!.title
@@ -80,7 +95,7 @@ function Toc() {
   }, [])
 
   return (
-    <nav aria-label="Mục lục trang thiết kế" className="text-sm">
+    <nav aria-label="Mục lục trang thiết kế" className="grid gap-4 text-sm">
       {toc.map((g) => (
         <div key={g.group} className="grid gap-1">
           <p className="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.group}</p>
@@ -549,6 +564,26 @@ function Shared() {
   )
 }
 
+// ---------------------------------------------------------------- 1–2. Đăng nhập, đăng ký
+
+/** Cả trang auth trong khung, cao cố định thay cho min-h-dvh. */
+function AuthFrame({ children }: { children: ReactNode }) {
+  return (
+    <AuthLayout embedded className="min-h-[44rem]">
+      {children}
+    </AuthLayout>
+  )
+}
+
+const fakeSubmit = (what: string) => () => toast(`${what} (giả lập).`)
+
+const registerFilled: RegisterValues = {
+  fullName: 'Alice Nguyen',
+  email: customer.email,
+  password: 'matkhau123',
+  confirmPassword: 'matkhau12',
+}
+
 // ---------------------------------------------------------------- Trang
 
 export default function DesignPage() {
@@ -599,6 +634,50 @@ export default function DesignPage() {
           </Frame>
           <Frame id="s-0i" note="Money, ShortId, ProductImage, EmptyState.">
             <Shared />
+          </Frame>
+
+          <Frame id="s-1" note="Bấm Đăng nhập khi để trống, hoặc nhập sai định dạng rồi rời ô, để xem lỗi dưới ô." bare>
+            <AuthFrame>
+              <LoginForm onSubmit={fakeSubmit('Đăng nhập')} />
+            </AuthFrame>
+          </Frame>
+          <Frame id="s-1a" note="401: Alert đỏ ngay trên nút, giữ nguyên email và mật khẩu." bare>
+            <AuthFrame>
+              <LoginForm
+                onSubmit={fakeSubmit('Đăng nhập')}
+                defaultValues={{ email: customer.email, password: 'matkhau-sai' }}
+                formError={authMessages.invalidCredentials}
+              />
+            </AuthFrame>
+          </Frame>
+          <Frame id="s-1b" note="Bị đẩy về từ 401 (/login?reason=expired): Alert vàng đầu thẻ." bare>
+            <AuthFrame>
+              <LoginForm onSubmit={fakeSubmit('Đăng nhập')} sessionExpired />
+            </AuthFrame>
+          </Frame>
+          <Frame id="s-2" note="Mật khẩu có gợi ý dưới ô; nút mắt hiện/ẩn mật khẩu." bare>
+            <AuthFrame>
+              <RegisterForm onSubmit={fakeSubmit('Đăng ký')} />
+            </AuthFrame>
+          </Frame>
+          <Frame id="s-2a" note="409 EMAIL_ALREADY_EXISTS gán vào ô Email; nhập lại không khớp (client)." bare>
+            <AuthFrame>
+              <RegisterForm
+                onSubmit={fakeSubmit('Đăng ký')}
+                defaultValues={registerFilled}
+                fieldErrors={{ email: authMessages.emailTaken, confirmPassword: authMessages.confirmMismatch }}
+                focusOnError={false}
+              />
+            </AuthFrame>
+          </Frame>
+          <Frame id="s-2b" note="Khoá các ô và nút, spinner + “Đang tạo tài khoản…”." bare>
+            <AuthFrame>
+              <RegisterForm
+                onSubmit={fakeSubmit('Đăng ký')}
+                defaultValues={{ ...registerFilled, confirmPassword: registerFilled.password }}
+                submitting
+              />
+            </AuthFrame>
           </Frame>
         </main>
       </div>
