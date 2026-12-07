@@ -1,6 +1,6 @@
 # Wireframe 6 màn hình frontend
 
-Shop **FitGear**: đồ gym, fitness, sport (quần áo, giày, dụng cụ tập, phụ kiện). React + Vite + TypeScript, Ant Design. Layout chung sau khi đăng nhập: header có logo, menu theo role, tên user, nút Đăng xuất.
+Shop **FitGear**: đồ gym, fitness, sport (quần áo, giày, dụng cụ tập, phụ kiện). React + Vite + TypeScript, Tailwind CSS + shadcn/ui (thiết kế: [design/ui-ux-pro-max-prompts.md](design/ui-ux-pro-max-prompts.md)). Layout chung sau khi đăng nhập: header có logo, menu theo role, tên user, nút Đăng xuất.
 
 | # | Màn hình | Route | Role |
 | --- | --- | --- | --- |

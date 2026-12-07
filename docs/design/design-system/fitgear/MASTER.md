@@ -167,7 +167,7 @@ Ghi chú: xanh lá dùng `#166534` (green-800) thay vì `#15803D` (green-700) v�
 | Nút nhỏ (trong bảng, `[Xem]`) | 32px, vùng bấm ≥ 24×24 (WCAG 2.2 AA) |
 | Chip size | 40×40px tối thiểu |
 | Dòng bảng | 44px (padding dọc 12px) |
-| Header | 56px |
+| Header | 64px |
 | Icon | 16px trong nút/pill, 20px trong header/alert; nét 2px (mặc định lucide) |
 | Container | `max-width: 1280px`, gutter 16px (mobile) / 24px (≥ 768px) |
 | Breakpoint | 375 · 768 · 1024 · 1280 |
@@ -203,7 +203,7 @@ Thẻ, bảng, nút: **không bóng**, chỉ viền 1px.
 
 ## 6. Thành phần
 
-**Header** (nền `#18181B`, cao 56px): wordmark "FIT**GEAR**" (Barlow Condensed 700, chữ "GEAR" màu `#F97316`), menu theo role,
+**Header** (nền `#18181B`, cao 64px): icon `Dumbbell` cam + wordmark "FIT**GEAR**" (Barlow Condensed 700, chữ "GEAR" màu `#F97316`), menu theo role,
 tên user `#A1A1AA`, nút "Đăng xuất" dạng ghost (chữ `#FAFAFA`, hover nền `#27272A`). Mục đang ở: chữ `#FAFAFA` 600 + gạch chân 2px `#F97316`; mục khác `#A1A1AA`.
 
 **Nút**

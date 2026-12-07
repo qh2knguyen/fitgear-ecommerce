@@ -39,7 +39,8 @@ Lĩnh vực (chốt 06/12): shop **FitGear** bán đồ gym, fitness, sport; s�
 - OpenFeign, Resilience4j, Spring Boot Actuator
 - Kafka (KRaft, 1 broker) + Kafka UI
 - Spring Cloud Gateway (cổng duy nhất cho frontend, cấu hình CORS)
-- Frontend: React 18 + Vite + TypeScript, React Router, Axios, TanStack Query, Ant Design
+- Frontend: React 18 + Vite + TypeScript, React Router, Axios, TanStack Query, Tailwind CSS 4 + shadcn/ui, lucide-react
+- Thiết kế UI: Claude Code + skill UI UX Pro Max (`.claude/skills/ui-ux-pro-max`), design system lưu ở `docs/design/design-system/fitgear/`
 - Docker + Docker Compose (frontend build tĩnh, phục vụ bằng Nginx)
 - springdoc-openapi (Swagger UI), Postman collection, JMeter
 - (Tuỳ chọn) Prometheus + Grafana
@@ -212,18 +213,20 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M5. Frontend + Gateway (14–18/12)
 
-- [x] (06/12) Đổi lĩnh vực sang FitGear (gym/fitness/sport): migration `V3__fitness_catalogue.sql` (12 sản phẩm, `category`, `sizes`, `order_items.size`), `GET /products?category=`, `size` trong `POST /orders`; cập nhật test, Postman, docs. Prompt thiết kế: [docs/design/stitch-prompts.md](docs/design/stitch-prompts.md)
-- [ ] Thiết kế UI bằng Google Stitch, lưu ảnh vào `docs/design/screens/`, điền token màu
-
-- [ ] Module `api-gateway` (Spring Cloud Gateway), route tới 3 service, cấu hình CORS
-- [ ] Khởi tạo `frontend/`: React + Vite + TypeScript, React Router, Ant Design, TanStack Query
-- [ ] Axios instance: gắn JWT; 401 → chuyển về trang đăng nhập
-- [ ] Màn hình Đăng ký, Đăng nhập (validate form, báo lỗi)
-- [ ] Màn hình Sản phẩm + giỏ: tab danh mục, chọn size (bắt buộc với sản phẩm có size), số lượng, phương thức thanh toán
-- [ ] Màn hình Đơn của tôi + Chi tiết đơn (tự làm mới trạng thái vài giây/lần, nút hủy)
-- [ ] Trang Admin xem mọi đơn, chặn route theo role
-- [ ] Hiển thị thông báo khi Payment lỗi (fallback CB) thay vì màn hình trắng
-- **Tiêu chí xong:** đăng ký → đăng nhập → tạo đơn → thấy PAID/FAILED → hủy, hoàn toàn trên giao diện. Tag `m5-frontend`.
+- [x] (06/12) Đổi lĩnh vực sang FitGear (gym/fitness/sport): migration `V3__fitness_catalogue.sql` (12 sản phẩm, `category`, `sizes`, `order_items.size`), `GET /products?category=`, `size` trong `POST /orders`; cập nhật test, Postman, docs.
+- [x] (07/12) Bỏ Google Stitch (kết quả "mùi AI"), chuyển sang skill UI UX Pro Max: cài vào `.claude/skills/` bằng `npx ui-ux-pro-max-cli init --ai claude` (CLI 2.15.0); đổi Ant Design → Tailwind + shadcn/ui (skill hỗ trợ trực tiếp). Prompt từng bước: [docs/design/ui-ux-pro-max-prompts.md](docs/design/ui-ux-pro-max-prompts.md)
+- [ ] Prompt 0: design system `docs/design/design-system/fitgear/MASTER.md` + `tokens.css` + `preview.html` (nền sáng, header gần đen, nhấn cam, font hỗ trợ tiếng Việt, đạt WCAG AA)
+- [ ] Prompt 1: file ghi đè theo trang `pages/` (auth, shop, orders, order-detail, admin-orders)
+- [ ] Module `api-gateway` (Spring Cloud Gateway), route tới 3 service, cấu hình CORS (làm song song với các prompt giao diện)
+- [ ] Prompt 2: khởi tạo `frontend/` (Vite + React + TS, Tailwind 4, shadcn/ui, React Router, TanStack Query, Axios), theme từ `tokens.css`, header + component dùng chung, dữ liệu giả, trang duyệt `/dev/design`
+- [ ] Prompt 3: màn hình Đăng ký, Đăng nhập (validate form, lỗi server gắn vào đúng ô, biến thể sai mật khẩu / hết phiên)
+- [ ] Prompt 4: màn hình Sản phẩm + giỏ: tab danh mục, chọn size (bắt buộc với sản phẩm có size), số lượng, phương thức thanh toán, giỏ rỗng, lỗi 503
+- [ ] Prompt 5–6: màn hình Đơn của tôi + Chi tiết đơn (tự làm mới khi PENDING, nút hủy, đủ biến thể PAID/PENDING/FAILED/CANCELLED; Payment lỗi (fallback CB) hiện Alert trong thẻ thay vì màn hình trắng)
+- [ ] Prompt 7: trang Admin xem mọi đơn, trang 403/404
+- [ ] Prompt 8: nối API thật qua Gateway: Axios gắn JWT, 401 → về trang đăng nhập; chặn route theo role; chạy thử toàn luồng
+- [ ] Prompt 9: rà soát UX theo checklist của skill (1440px và 375px), sửa lỗi nặng/vừa
+- [ ] (Tuỳ chọn) Ảnh sản phẩm thật trong `frontend/public/img/products/` (tên theo `V3__fitness_catalogue.sql`), ảnh chụp màn hình vào `docs/design/screens/`
+- **Tiêu chí xong:** đăng ký → đăng nhập → tạo đơn → thấy PAID/FAILED → hủy, hoàn toàn trên giao diện; `npm run build` pass; mọi màn hình theo `MASTER.md`. Tag `m5-frontend`.
 
 ### M6–M7. Tích hợp, code freeze, tài liệu (19–21/12)
 
@@ -249,6 +252,7 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 | --- | --- | --- |
 | Kafka mất nhiều thời gian | Hết 9/12 chưa gửi nhận được event | RabbitMQ, hoặc tạm Saga bằng Feign + `@Async`/CompletableFuture |
 | Frontend quá 5 ngày | Hết 16/12 chưa xong đăng nhập + tạo đơn | Chỉ giữ 4 màn hình cốt lõi, bỏ Admin và trau chuốt |
+| Sa đà chỉnh thiết kế | Sửa design system quá 2 lượt, hoặc 14/12 chưa xong Prompt 2 | Chốt `MASTER.md` hiện tại, chỉ sửa lỗi tương phản/lỗi nặng; bỏ bớt biến thể ở `/dev/design` |
 | Lỗi CORS | Trình duyệt báo CORS, Postman vẫn chạy | CORS ở Gateway; khi dev dùng proxy của Vite |
 | JWT giữa service lỗi 401/403 | Feign bị từ chối | `RequestInterceptor` chuyển tiếp header; chung 1 secret qua env |
 | Circuit Breaker không OPEN | Chỉ thấy timeout | Timeout < 5s; kiểm tra `minimumNumberOfCalls`, `slidingWindowSize`; thử 10 users trước |

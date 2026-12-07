@@ -27,3 +27,7 @@ jmeter/results/
 .DS_Store
 Thumbs.db
 *.log
+
+# Python (script của skill .claude/skills)
+__pycache__/
+*.pyc

@@ -87,7 +87,7 @@
   --fg-control-h-touch: 2.75rem;  /* 44: dưới 768px */
   --fg-control-h-sm: 2rem;        /* 32: nút trong bảng */
   --fg-row-h: 2.75rem;            /* 44: dòng bảng */
-  --fg-header-h: 3.5rem;          /* 56 */
+  --fg-header-h: 4rem;            /* 64 */
   --fg-icon-sm: 1rem;             /* 16 */
   --fg-icon-md: 1.25rem;          /* 20 */
   --fg-container: 80rem;          /* 1280 */

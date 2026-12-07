@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./styles/tokens.css";
+
+/*
+ * Chỉ có giao diện sáng. Các lớp `dark:` của shadcn chỉ áp dụng dưới `.dark` (không bao giờ đặt),
+ * để máy đang bật dark mode của hệ điều hành không làm lệch màu.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/* Tắt bảng màu mặc định của Tailwind (bg-blue-500, …): chỉ còn màu theo token bên dưới. */
+@theme {
+  --color-*: initial;
+}
+
+/*
+ * Ánh xạ token → lớp Tailwind (MASTER.md mục 7). Component chỉ dùng các lớp này
+ * (bg-primary, text-status-paid-foreground, …), không dùng hex.
+ */
+@theme inline {
+  /* shadcn */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--fg-danger-hover);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* FitGear */
+  --color-surface-hover: var(--fg-surface-hover);
+  --color-border-strong: var(--fg-border-strong);
+  --color-icon-muted: var(--fg-icon-muted);
+  --color-danger-text: var(--fg-danger-text);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-muted: var(--header-muted);
+  --color-header-hover: var(--fg-header-hover);
+  --color-header-accent: var(--fg-orange);
+  --color-price: var(--price);
+  --color-skeleton: var(--skeleton);
+  --color-scrim: var(--fg-scrim);
+
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-foreground: var(--status-pending-foreground);
+  --color-status-pending-border: var(--status-pending-border);
+  --color-status-paid: var(--status-paid);
+  --color-status-paid-foreground: var(--status-paid-foreground);
+  --color-status-paid-border: var(--status-paid-border);
+  --color-status-failed: var(--status-failed);
+  --color-status-failed-foreground: var(--status-failed-foreground);
+  --color-status-failed-border: var(--status-failed-border);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-foreground: var(--status-cancelled-foreground);
+  --color-status-cancelled-border: var(--status-cancelled-border);
+  --color-status-refunded: var(--status-refunded);
+  --color-status-refunded-foreground: var(--status-refunded-foreground);
+  --color-status-refunded-border: var(--status-refunded-border);
+
+  --color-alert-info: var(--alert-info);
+  --color-alert-info-foreground: var(--alert-info-foreground);
+  --color-alert-info-border: var(--alert-info-border);
+  --color-alert-warning: var(--alert-warning);
+  --color-alert-warning-foreground: var(--alert-warning-foreground);
+  --color-alert-warning-border: var(--alert-warning-border);
+  --color-alert-error: var(--alert-error);
+  --color-alert-error-foreground: var(--alert-error-foreground);
+  --color-alert-error-border: var(--alert-error-border);
+
+  /* Font */
+  --font-sans: var(--fg-font-body);
+  --font-display: var(--fg-font-display);
+  --font-mono: var(--fg-font-mono);
+
+  /* Bo góc: control = rounded-md (6px), thẻ/dialog = rounded-lg (8px); không có gì lớn hơn 8px */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--fg-radius-sm);
+  --radius-lg: var(--fg-radius-md);
+  --radius-xl: var(--fg-radius-md);
+  --radius-2xl: var(--fg-radius-md);
+
+  /* Bóng: thẻ/nút/input không bóng; chỉ popover (md) và dialog/sheet (lg) */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: var(--fg-shadow-popover);
+  --shadow-lg: var(--fg-shadow-dialog);
+  --shadow-xl: var(--fg-shadow-dialog);
+
+  /* Chuyển động */
+  --ease-out: var(--fg-ease-out);
+  --ease-in: var(--fg-ease-in);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    line-height: 1.2; /* dấu tiếng Việt chồng hai tầng cần ≥ 1.2 */
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin {
+    animation: none;
+  }
+}

@@ -44,7 +44,7 @@ Cùng một nội dung cho cột phải và Sheet:
 - Tiêu đề H2 "Giỏ hàng" + số món ("3 món").
 - Mỗi dòng (gộp theo cặp sản phẩm + size): tên (14px 600, wrap tối đa 2 dòng), "Size 42" hoặc không có gì nếu một cỡ, bộ đếm nhỏ (nút 32px), thành tiền căn phải `tabular-nums`, nút ghost `Trash2` `aria-label="Xoá Giày chạy bộ đệm êm size 42 khỏi giỏ"`. Kẻ dưới mỗi dòng `#E4E4E7`.
 - Chân giỏ (dính đáy cột, không cuộn theo danh sách): Tổng (Barlow Condensed 700, 24px, căn phải) → nhóm radio "Thanh toán" (Thẻ tín dụng / Ví điện tử / Chuyển khoản; mặc định Thẻ tín dụng) → nút primary **Đặt hàng** rộng 100%, cao 44px.
-- Cột phải: `position: sticky; top: 56px + 24px`, `max-height: calc(100dvh - 104px)`; chỉ danh sách dòng cuộn bên trong.
+- Cột phải: `position: sticky; top: 64px + 24px`, `max-height: calc(100dvh - 112px)`; chỉ danh sách dòng cuộn bên trong.
 - Giỏ lưu `localStorage` (sống qua F5), xoá sau khi đặt hàng thành công.
 
 **Nút nổi (< 1024px):** `position: fixed`, cách phải và đáy 16px, cao 56px, bo 8px, nền `#18181B`, chữ `#FAFAFA`:
