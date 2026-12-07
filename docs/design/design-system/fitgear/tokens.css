@@ -1,0 +1,183 @@
+/*
+ * FitGear design tokens. Nguồn: MASTER.md (cùng thư mục).
+ * Chỉ có giao diện sáng. Tỉ lệ tương phản ghi trong MASTER.md mục 2 và được preview.html tính lại.
+ *
+ * Phần 1: token gốc (--fg-*). Phần 2: biến shadcn/ui trỏ về token gốc.
+ * Font KHÔNG được nạp ở đây: trong app dùng @fontsource/barlow và @fontsource/barlow-condensed (tự host).
+ */
+
+:root {
+  /* ---------- Màu: trung tính (zinc) ---------- */
+  --fg-page: #f4f4f5;            /* nền trang */
+  --fg-surface: #ffffff;         /* thẻ, bảng, form, popover */
+  --fg-surface-hover: #fafafa;   /* hover dòng bảng */
+  --fg-text: #18181b;            /* 17.72:1 trên trắng */
+  --fg-text-muted: #52525b;      /* 7.73:1 trên trắng, 7.03:1 trên trang */
+  --fg-icon-muted: #71717a;      /* icon trạng thái rỗng */
+  --fg-border: #e4e4e7;          /* viền thẻ, kẻ bảng (trang trí) */
+  --fg-border-strong: #d4d4d8;   /* nút outline, chip size */
+  --fg-input: #71717a;           /* viền input 4.83:1 */
+  --fg-skeleton: #e4e4e7;
+
+  /* ---------- Màu: header ---------- */
+  --fg-header: #18181b;
+  --fg-header-text: #fafafa;     /* 16.97:1 */
+  --fg-header-muted: #a1a1aa;    /* 6.91:1 */
+  --fg-header-hover: #27272a;
+
+  /* ---------- Màu: nhấn cam (duy nhất) ---------- */
+  --fg-orange: #f97316;          /* nền nút chính; chữ #18181b trên nó 6.32:1 (chữ trắng chỉ 2.80:1) */
+  --fg-orange-hover: #ea580c;    /* hover nút chính (chữ tối 4.98:1), gạch chân tab (3.56:1) */
+  --fg-orange-text: #c2410c;     /* giá, link, focus ring: 5.18:1 trên trắng, 4.71:1 trên trang */
+  --fg-orange-subtle: #fff7ed;
+  --fg-orange-subtle-text: #9a3412;
+  --fg-on-orange: #18181b;
+
+  /* ---------- Màu: nguy hiểm ---------- */
+  --fg-danger: #dc2626;          /* nền nút Hủy đơn, chữ trắng 4.83:1 */
+  --fg-danger-hover: #b91c1c;
+  --fg-on-danger: #ffffff;
+  --fg-danger-text: #b91c1c;     /* chữ lỗi dưới input 6.47:1 */
+
+  /* ---------- Trạng thái đơn / thanh toán (nền / chữ / viền) ---------- */
+  --fg-pending-bg: #eff6ff;   --fg-pending-fg: #1d4ed8;   --fg-pending-border: #bfdbfe;   /* 6.16:1 */
+  --fg-paid-bg: #f0fdf4;      --fg-paid-fg: #166534;      --fg-paid-border: #bbf7d0;      /* 6.81:1 */
+  --fg-failed-bg: #fef2f2;    --fg-failed-fg: #b91c1c;    --fg-failed-border: #fecaca;    /* 5.91:1 */
+  --fg-cancelled-bg: #f4f4f5; --fg-cancelled-fg: #52525b; --fg-cancelled-border: #d4d4d8; /* 7.03:1 */
+  --fg-refunded-bg: #f0fdfa;  --fg-refunded-fg: #0f766e;  --fg-refunded-border: #99f6e4;  /* 5.25:1 */
+
+  /* ---------- Alert ---------- */
+  --fg-info-bg: #eff6ff;      --fg-info-fg: #1e40af;      --fg-info-border: #bfdbfe;      /* 8.01:1 */
+  --fg-warning-bg: #fffbeb;   --fg-warning-fg: #92400e;   --fg-warning-border: #fde68a;   /* 6.84:1 */
+  --fg-error-bg: #fef2f2;     --fg-error-fg: #991b1b;     --fg-error-border: #fecaca;     /* 7.60:1 */
+
+  /* ---------- Font ---------- */
+  --fg-font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --fg-font-body: "Barlow", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --fg-font-mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+
+  --fg-weight-regular: 400;
+  --fg-weight-medium: 500;
+  --fg-weight-semibold: 600;
+  --fg-weight-bold: 700;
+
+  /* ---------- Cỡ chữ / line-height ---------- */
+  --fg-text-xs: 0.75rem;    --fg-leading-xs: 1rem;        /* 12/16 */
+  --fg-text-sm: 0.875rem;   --fg-leading-sm: 1.25rem;     /* 14/20 */
+  --fg-text-base: 1rem;     --fg-leading-base: 1.5rem;    /* 16/24 */
+  --fg-text-lg: 1.125rem;   --fg-leading-lg: 1.75rem;     /* 18/28 */
+  --fg-text-xl: 1.25rem;    --fg-leading-xl: 1.75rem;     /* 20/28 */
+  --fg-text-2xl: 1.5rem;    --fg-leading-2xl: 1.875rem;   /* 24/30 */
+  --fg-text-3xl: 1.875rem;  --fg-leading-3xl: 2.25rem;    /* 30/36 */
+  --fg-text-4xl: 2.25rem;   --fg-leading-4xl: 2.75rem;    /* 36/44 */
+  --fg-tracking-caps: 0.04em;                             /* nhãn HOA nhỏ */
+
+  /* ---------- Khoảng cách (lưới 8px; 4 và 12 là nửa bậc) ---------- */
+  --fg-space-1: 0.25rem;  /* 4  */
+  --fg-space-2: 0.5rem;   /* 8  */
+  --fg-space-3: 0.75rem;  /* 12 */
+  --fg-space-4: 1rem;     /* 16 */
+  --fg-space-6: 1.5rem;   /* 24 */
+  --fg-space-8: 2rem;     /* 32 */
+  --fg-space-12: 3rem;    /* 48 */
+  --fg-space-16: 4rem;    /* 64 */
+
+  /* ---------- Kích thước ---------- */
+  --fg-control-h: 2.5rem;         /* 40: nút, input */
+  --fg-control-h-touch: 2.75rem;  /* 44: dưới 768px */
+  --fg-control-h-sm: 2rem;        /* 32: nút trong bảng */
+  --fg-row-h: 2.75rem;            /* 44: dòng bảng */
+  --fg-header-h: 3.5rem;          /* 56 */
+  --fg-icon-sm: 1rem;             /* 16 */
+  --fg-icon-md: 1.25rem;          /* 20 */
+  --fg-container: 80rem;          /* 1280 */
+
+  /* ---------- Bo góc ---------- */
+  --fg-radius-sm: 6px;      /* nút, input, chip, tab, alert */
+  --fg-radius-md: 8px;      /* thẻ, bảng, dialog, popover */
+  --fg-radius-pill: 9999px; /* chỉ tag trạng thái */
+
+  /* ---------- Bóng (chỉ popover / dialog) ---------- */
+  --fg-shadow-popover: 0 4px 12px rgb(24 24 27 / 0.10);
+  --fg-shadow-dialog: 0 16px 40px rgb(24 24 27 / 0.18);
+  --fg-scrim: rgb(24 24 27 / 0.5);
+
+  /* ---------- Chuyển động ---------- */
+  --fg-duration-fast: 120ms;
+  --fg-duration-base: 180ms;
+  --fg-duration-slow: 240ms;
+  --fg-duration-spin: 1s;
+  --fg-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --fg-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---------- Focus ---------- */
+  --fg-focus-ring: 2px solid var(--fg-orange-text);
+  --fg-focus-ring-on-dark: 2px solid var(--fg-orange);
+  --fg-focus-offset: 2px;
+
+  /* =====================================================================
+   * Phần 2: biến shadcn/ui (MASTER.md mục 7). Trong app có thể đổi sang OKLCH.
+   * ===================================================================== */
+  --background: var(--fg-page);
+  --foreground: var(--fg-text);
+  --card: var(--fg-surface);
+  --card-foreground: var(--fg-text);
+  --popover: var(--fg-surface);
+  --popover-foreground: var(--fg-text);
+  --primary: var(--fg-orange);
+  --primary-foreground: var(--fg-on-orange);
+  --primary-hover: var(--fg-orange-hover);
+  --secondary: var(--fg-page);
+  --secondary-foreground: var(--fg-text);
+  --muted: var(--fg-page);
+  --muted-foreground: var(--fg-text-muted);
+  --accent: var(--fg-page);              /* hover menu/ghost: trung tính, KHÔNG cam */
+  --accent-foreground: var(--fg-text);
+  --destructive: var(--fg-danger);
+  --destructive-foreground: var(--fg-on-danger);
+  --border: var(--fg-border);
+  --input: var(--fg-input);
+  --ring: var(--fg-orange-text);
+  --radius: var(--fg-radius-md);
+  --radius-sm: var(--fg-radius-sm);
+
+  --header: var(--fg-header);
+  --header-foreground: var(--fg-header-text);
+  --header-muted: var(--fg-header-muted);
+  --price: var(--fg-orange-text);
+  --skeleton: var(--fg-skeleton);
+
+  --status-pending: var(--fg-pending-bg);
+  --status-pending-foreground: var(--fg-pending-fg);
+  --status-pending-border: var(--fg-pending-border);
+  --status-paid: var(--fg-paid-bg);
+  --status-paid-foreground: var(--fg-paid-fg);
+  --status-paid-border: var(--fg-paid-border);
+  --status-failed: var(--fg-failed-bg);
+  --status-failed-foreground: var(--fg-failed-fg);
+  --status-failed-border: var(--fg-failed-border);
+  --status-cancelled: var(--fg-cancelled-bg);
+  --status-cancelled-foreground: var(--fg-cancelled-fg);
+  --status-cancelled-border: var(--fg-cancelled-border);
+  --status-refunded: var(--fg-refunded-bg);
+  --status-refunded-foreground: var(--fg-refunded-fg);
+  --status-refunded-border: var(--fg-refunded-border);
+
+  --alert-info: var(--fg-info-bg);
+  --alert-info-foreground: var(--fg-info-fg);
+  --alert-info-border: var(--fg-info-border);
+  --alert-warning: var(--fg-warning-bg);
+  --alert-warning-foreground: var(--fg-warning-fg);
+  --alert-warning-border: var(--fg-warning-border);
+  --alert-error: var(--fg-error-bg);
+  --alert-error-foreground: var(--fg-error-fg);
+  --alert-error-border: var(--fg-error-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fg-duration-fast: 0.01ms;
+    --fg-duration-base: 0.01ms;
+    --fg-duration-slow: 0.01ms;
+  }
+}

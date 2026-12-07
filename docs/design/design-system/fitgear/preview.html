@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitGear · Design system preview</title>
+<!--
+  Font: trang duyệt thiết kế này nạp CSS của @fontsource qua jsDelivr cho tiện mở bằng file://.
+  App thật KHÔNG làm vậy: cài @fontsource/barlow + @fontsource/barlow-condensed (tự host), không gọi Google Fonts.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fg-page); color: var(--fg-text);
+    font-family: var(--fg-font-body); font-size: var(--fg-text-base); line-height: var(--fg-leading-base);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--fg-font-display); font-weight: var(--fg-weight-bold); margin: 0; line-height: 1.2; }
+  h1 { font-size: var(--fg-text-3xl); }
+  h2 { font-size: var(--fg-text-2xl); }
+  h3 { font-size: var(--fg-text-xl); font-weight: var(--fg-weight-semibold); }
+  p { margin: 0; }
+  .icon { width: var(--fg-icon-sm); height: var(--fg-icon-sm); flex: none; fill: none; stroke: currentColor;
+          stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-md { width: var(--fg-icon-md); height: var(--fg-icon-md); }
+  .spin { animation: spin var(--fg-duration-spin) linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--fg-font-mono); font-size: var(--fg-text-sm); }
+  :focus-visible { outline: var(--fg-focus-ring); outline-offset: var(--fg-focus-offset); }
+
+  /* ---------- Header ---------- */
+  .header { background: var(--fg-header); color: var(--fg-header-text); height: var(--fg-header-h); }
+  .header-inner { max-width: var(--fg-container); margin: 0 auto; height: 100%; padding: 0 var(--fg-space-6);
+                  display: flex; align-items: center; gap: var(--fg-space-8); }
+  .wordmark { font-family: var(--fg-font-display); font-weight: var(--fg-weight-bold); font-size: var(--fg-text-2xl);
+              letter-spacing: 0.02em; text-transform: uppercase; color: var(--fg-header-text); text-decoration: none; }
+  .wordmark span { color: var(--fg-orange); }
+  .wordmark.on-light { color: var(--fg-text); }
+  .wordmark.on-light span { color: var(--fg-orange-text); }
+  .nav { display: flex; gap: var(--fg-space-6); height: 100%; }
+  .nav a { display: flex; align-items: center; height: 100%; color: var(--fg-header-muted); text-decoration: none;
+           font-size: var(--fg-text-sm); font-weight: var(--fg-weight-medium); border-bottom: 2px solid transparent;
+           border-top: 2px solid transparent; transition: color var(--fg-duration-fast) var(--fg-ease-out); }
+  .nav a:hover { color: var(--fg-header-text); }
+  .nav a[aria-current="page"] { color: var(--fg-header-text); font-weight: var(--fg-weight-semibold); border-bottom-color: var(--fg-orange); }
+  .header :focus-visible { outline: var(--fg-focus-ring-on-dark); }
+  .header-user { margin-left: auto; display: flex; align-items: center; gap: var(--fg-space-4); font-size: var(--fg-text-sm); }
+  .header-user .name { color: var(--fg-header-muted); }
+  .btn-header { background: transparent; color: var(--fg-header-text); border: 0; }
+  .btn-header:hover { background: var(--fg-header-hover); }
+
+  /* ---------- Layout ---------- */
+  main { max-width: var(--fg-container); margin: 0 auto; padding: var(--fg-space-8) var(--fg-space-6) var(--fg-space-12); }
+  .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--fg-space-4); margin-bottom: var(--fg-space-8); }
+  .intro p { color: var(--fg-text-muted); font-size: var(--fg-text-sm); }
+  section { margin-bottom: var(--fg-space-8); }
+  section > h2 { margin-bottom: var(--fg-space-4); }
+  .card { background: var(--fg-surface); border: 1px solid var(--fg-border); border-radius: var(--fg-radius-md); padding: var(--fg-space-6); }
+  .eyebrow { font-size: var(--fg-text-xs); line-height: var(--fg-leading-xs); font-weight: var(--fg-weight-semibold);
+             text-transform: uppercase; letter-spacing: var(--fg-tracking-caps); color: var(--fg-text-muted); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--fg-space-4); align-items: center; }
+  .stack { display: grid; gap: var(--fg-space-4); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--fg-space-6); align-items: start; }
+  .muted { color: var(--fg-text-muted); }
+  .small { font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); }
+
+  /* ---------- Swatches ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--fg-space-4); }
+  .swatch { border: 1px solid var(--fg-border); border-radius: var(--fg-radius-md); overflow: hidden; background: var(--fg-surface); }
+  .swatch-chip { height: 72px; display: flex; align-items: center; padding: 0 var(--fg-space-4);
+                 font-weight: var(--fg-weight-semibold); font-size: var(--fg-text-sm); border-bottom: 1px solid var(--fg-border); }
+  .swatch-body { padding: var(--fg-space-3) var(--fg-space-4); font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); }
+  .swatch-body .name { font-weight: var(--fg-weight-semibold); }
+  .ratio { display: flex; justify-content: space-between; gap: var(--fg-space-2); color: var(--fg-text-muted); }
+  .ratio b { font-variant-numeric: tabular-nums; }
+  .ratio .pass { color: var(--fg-paid-fg); }
+  .ratio .fail { color: var(--fg-failed-fg); }
+
+  /* ---------- Type scale ---------- */
+  .type-row { display: grid; grid-template-columns: 9rem 1fr; gap: var(--fg-space-4); padding: var(--fg-space-3) 0; border-bottom: 1px solid var(--fg-border); align-items: baseline; }
+  .type-row:last-child { border-bottom: 0; }
+  .type-meta { font-size: var(--fg-text-xs); line-height: var(--fg-leading-xs); color: var(--fg-text-muted); font-family: var(--fg-font-mono); }
+  @media (max-width: 767px) { .type-row { grid-template-columns: 1fr; gap: var(--fg-space-1); } }
+
+  /* ---------- Buttons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--fg-space-2);
+         height: var(--fg-control-h); padding: 0 var(--fg-space-4); border-radius: var(--fg-radius-sm);
+         font: var(--fg-weight-semibold) var(--fg-text-sm)/1 var(--fg-font-body); cursor: pointer; border: 1px solid transparent;
+         transition: background-color var(--fg-duration-fast) var(--fg-ease-out), border-color var(--fg-duration-fast) var(--fg-ease-out),
+                     color var(--fg-duration-fast) var(--fg-ease-out), transform var(--fg-duration-fast) var(--fg-ease-out);
+         touch-action: manipulation; white-space: nowrap; }
+  .btn:active, .btn.is-active { transform: scale(0.98); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn[aria-busy="true"] { opacity: 0.8; cursor: progress; }
+  .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+  .btn-primary:not(:disabled):hover, .btn-primary.is-hover, .btn-primary.is-active { background: var(--primary-hover); }
+  .btn-outline { background: var(--fg-surface); color: var(--fg-text); border-color: var(--fg-border-strong); font-weight: var(--fg-weight-medium); }
+  .btn-outline:not(:disabled):hover, .btn-outline.is-hover, .btn-outline.is-active { background: var(--fg-page); }
+  .btn-ghost { background: transparent; color: var(--fg-text); font-weight: var(--fg-weight-medium); }
+  .btn-ghost:not(:disabled):hover, .btn-ghost.is-hover, .btn-ghost.is-active { background: var(--fg-page); }
+  .btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
+  .btn-destructive:not(:disabled):hover, .btn-destructive.is-hover, .btn-destructive.is-active { background: var(--fg-danger-hover); }
+  .btn.is-focus { outline: var(--fg-focus-ring); outline-offset: var(--fg-focus-offset); }
+  .btn-sm { height: var(--fg-control-h-sm); padding: 0 var(--fg-space-3); }
+  .btn-icon { width: var(--fg-control-h); padding: 0; }
+  .btn-icon.btn-sm { width: var(--fg-control-h-sm); }
+  .btn-block { width: 100%; }
+  .state-table { width: 100%; border-collapse: collapse; font-size: var(--fg-text-sm); }
+  .state-table th { text-align: left; font-weight: var(--fg-weight-semibold); color: var(--fg-text-muted); font-size: var(--fg-text-xs);
+                    text-transform: uppercase; letter-spacing: var(--fg-tracking-caps); padding: 0 var(--fg-space-3) var(--fg-space-3) 0; white-space: nowrap; }
+  .state-table td { padding: var(--fg-space-2) var(--fg-space-3) var(--fg-space-2) 0; }
+  .scroll-x { overflow-x: auto; position: relative; }
+
+  /* ---------- Form ---------- */
+  .field { display: grid; gap: var(--fg-space-2); }
+  .label { font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); font-weight: var(--fg-weight-medium); }
+  .label .req { color: var(--fg-danger-text); }
+  .input { height: var(--fg-control-h); width: 100%; padding: 0 var(--fg-space-3); border: 1px solid var(--fg-input);
+           border-radius: var(--fg-radius-sm); background: var(--fg-surface); color: var(--fg-text);
+           font: var(--fg-weight-regular) var(--fg-text-base)/1 var(--fg-font-body);
+           transition: border-color var(--fg-duration-fast) var(--fg-ease-out), box-shadow var(--fg-duration-fast) var(--fg-ease-out); }
+  .input::placeholder { color: var(--fg-text-muted); }
+  .input:focus-visible, .input.is-focus { outline: none; border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
+  .input[aria-invalid="true"] { border-color: var(--fg-danger-text); }
+  .input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 1px var(--fg-danger-text); }
+  .helper { font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); color: var(--fg-text-muted); }
+  .error-msg { display: flex; gap: var(--fg-space-1); align-items: center; font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); color: var(--fg-danger-text); }
+  .radio-row { display: flex; align-items: center; gap: var(--fg-space-2); font-size: var(--fg-text-sm); min-height: 2rem; cursor: pointer; }
+  .radio-row input { accent-color: var(--fg-text); width: 1rem; height: 1rem; margin: 0; }
+
+  /* ---------- Tabs ---------- */
+  .tabs { position: relative; display: flex; gap: var(--fg-space-6); border-bottom: 1px solid var(--fg-border); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .tab { appearance: none; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+         padding: var(--fg-space-3) 0; font: var(--fg-weight-medium) var(--fg-text-sm)/var(--fg-leading-sm) var(--fg-font-body);
+         color: var(--fg-text-muted); cursor: pointer; white-space: nowrap;
+         transition: color var(--fg-duration-fast) var(--fg-ease-out), border-color var(--fg-duration-base) var(--fg-ease-out); }
+  .tab:hover { color: var(--fg-text); }
+  .tab[aria-selected="true"] { color: var(--fg-text); font-weight: var(--fg-weight-semibold); border-bottom-color: var(--fg-orange-hover); }
+
+  /* ---------- Size chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--fg-space-2); }
+  .chip { min-width: var(--fg-control-h); height: var(--fg-control-h); padding: 0 var(--fg-space-2); border: 1px solid var(--fg-border-strong);
+          border-radius: var(--fg-radius-sm); background: var(--fg-surface); color: var(--fg-text); cursor: pointer;
+          font: var(--fg-weight-semibold) var(--fg-text-sm)/1 var(--fg-font-body); font-variant-numeric: tabular-nums;
+          transition: background-color var(--fg-duration-fast) var(--fg-ease-out), border-color var(--fg-duration-fast) var(--fg-ease-out); }
+  .chip:hover { border-color: var(--fg-text); }
+  .chip[aria-pressed="true"] { background: var(--fg-header); border-color: var(--fg-header); color: var(--fg-header-text); }
+  .chip:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; }
+
+  /* ---------- Status badges ---------- */
+  .badge { display: inline-flex; align-items: center; gap: var(--fg-space-1); height: 1.5rem; padding: 0 var(--fg-space-2) 0 var(--fg-space-2);
+           border-radius: var(--fg-radius-pill); border: 1px solid; font-size: var(--fg-text-xs); font-weight: var(--fg-weight-semibold);
+           line-height: 1; white-space: nowrap; }
+  .badge .icon { width: 14px; height: 14px; }
+  .badge-pending   { background: var(--status-pending);   color: var(--status-pending-foreground);   border-color: var(--status-pending-border); }
+  .badge-paid      { background: var(--status-paid);      color: var(--status-paid-foreground);      border-color: var(--status-paid-border); }
+  .badge-failed    { background: var(--status-failed);    color: var(--status-failed-foreground);    border-color: var(--status-failed-border); }
+  .badge-cancelled { background: var(--status-cancelled); color: var(--status-cancelled-foreground); border-color: var(--status-cancelled-border); }
+  .badge-refunded  { background: var(--status-refunded);  color: var(--status-refunded-foreground);  border-color: var(--status-refunded-border); }
+  .badge-table { width: 100%; border-collapse: collapse; font-size: var(--fg-text-sm); }
+  .badge-table td, .badge-table th { padding: var(--fg-space-2) var(--fg-space-3) var(--fg-space-2) 0; text-align: left; }
+  .badge-table th { font-size: var(--fg-text-xs); text-transform: uppercase; letter-spacing: var(--fg-tracking-caps); color: var(--fg-text-muted); font-weight: var(--fg-weight-semibold); }
+  .badge-table code { font-family: var(--fg-font-mono); font-size: var(--fg-text-xs); color: var(--fg-text-muted); }
+
+  /* ---------- Alerts ---------- */
+  .alert { display: flex; gap: var(--fg-space-3); padding: var(--fg-space-3) var(--fg-space-4); border: 1px solid; border-radius: var(--fg-radius-sm);
+           font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); }
+  .alert .icon { margin-top: 2px; width: var(--fg-icon-md); height: var(--fg-icon-md); }
+  .alert-title { font-weight: var(--fg-weight-semibold); }
+  .alert-info    { background: var(--alert-info);    color: var(--alert-info-foreground);    border-color: var(--alert-info-border); }
+  .alert-warning { background: var(--alert-warning); color: var(--alert-warning-foreground); border-color: var(--alert-warning-border); }
+  .alert-error   { background: var(--alert-error);   color: var(--alert-error-foreground);   border-color: var(--alert-error-border); }
+
+  /* ---------- Product card ---------- */
+  .product { background: var(--fg-surface); border: 1px solid var(--fg-border); border-radius: var(--fg-radius-md); overflow: hidden;
+             display: flex; flex-direction: column; max-width: 20rem; }
+  .product-img { aspect-ratio: 1 / 1; background: var(--fg-page); display: grid; place-items: center; color: var(--fg-icon-muted);
+                 border-bottom: 1px solid var(--fg-border); }
+  .product-img .icon { width: 40px; height: 40px; stroke-width: 1.5; }
+  .product-body { padding: var(--fg-space-4); display: grid; gap: var(--fg-space-3); }
+  .product-name { font-size: var(--fg-text-lg); line-height: var(--fg-leading-lg); font-weight: var(--fg-weight-semibold); }
+  .product-desc { font-size: var(--fg-text-sm); line-height: var(--fg-leading-sm); color: var(--fg-text-muted);
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .price { font-family: var(--fg-font-display); font-weight: var(--fg-weight-bold); font-size: var(--fg-text-xl); line-height: var(--fg-leading-xl);
+           color: var(--price); font-variant-numeric: tabular-nums; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--fg-border-strong); border-radius: var(--fg-radius-sm); }
+  .stepper .btn { border-radius: 0; }
+  .stepper output { min-width: 2.5rem; text-align: center; font-weight: var(--fg-weight-semibold); font-variant-numeric: tabular-nums; }
+  .qty-row { display: flex; align-items: center; justify-content: space-between; gap: var(--fg-space-3); }
+
+  /* ---------- Data table ---------- */
+  .table-wrap { position: relative; background: var(--fg-surface); border: 1px solid var(--fg-border); border-radius: var(--fg-radius-md); overflow-x: auto; }
+  .table { width: 100%; border-collapse: collapse; font-size: var(--fg-text-sm); min-width: 36rem; }
+  .table th { background: var(--muted); color: var(--fg-text-muted); font-size: var(--fg-text-xs); font-weight: var(--fg-weight-semibold);
+              text-transform: uppercase; letter-spacing: var(--fg-tracking-caps); text-align: left; padding: var(--fg-space-2) var(--fg-space-3);
+              border-bottom: 1px solid var(--fg-border); white-space: nowrap; }
+  .table td { height: var(--fg-row-h); padding: 0 var(--fg-space-3); border-bottom: 1px solid var(--fg-border); white-space: nowrap; }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table tbody tr:hover { background: var(--fg-surface-hover); }
+  .table .right { text-align: right; }
+
+  /* ---------- Skeleton / empty ---------- */
+  .skeleton { background: var(--skeleton); border-radius: var(--fg-radius-sm); }
+  .empty { display: grid; justify-items: center; gap: var(--fg-space-3); text-align: center; padding: var(--fg-space-8) var(--fg-space-4); }
+  .empty .icon { width: 32px; height: 32px; color: var(--fg-icon-muted); stroke-width: 1.5; }
+
+  @media (max-width: 767px) {
+    .header-inner { padding: 0 var(--fg-space-4); gap: var(--fg-space-4); }
+    .nav { display: none; }
+    .header-user .name { display: none; }
+    main { padding: var(--fg-space-6) var(--fg-space-4) var(--fg-space-12); }
+    h1 { font-size: var(--fg-text-2xl); line-height: var(--fg-leading-2xl); }
+    .card { padding: var(--fg-space-4); }
+    .btn, .input, .chip { height: var(--fg-control-h-touch); }
+    .chip { min-width: var(--fg-control-h-touch); }
+    .btn-icon { width: var(--fg-control-h-touch); }
+    .btn-sm { height: var(--fg-control-h-sm); }
+    .btn-icon.btn-sm { width: var(--fg-control-h-sm); }
+    .product { max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite (đường nét lucide, nét 2px) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol>
+</svg>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="wordmark" href="#" aria-label="FitGear, trang chủ">Fit<span>Gear</span></a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="#" aria-current="page">Sản phẩm</a>
+      <a href="#">Đơn của tôi</a>
+    </nav>
+    <div class="header-user">
+      <span class="name">alice</span>
+      <button class="btn btn-sm btn-header" type="button"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Đăng xuất</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Design system FitGear</h1>
+    <p>Nguồn: <code>MASTER.md</code> · <code>tokens.css</code>. Mọi màu trên trang đọc từ biến CSS.</p>
+  </div>
+
+  <!-- ================= Wordmark ================= -->
+  <section aria-labelledby="s-wordmark">
+    <h2 id="s-wordmark">Wordmark</h2>
+    <div class="grid-2">
+      <div class="card" style="background:var(--fg-header);border-color:var(--fg-header);display:grid;place-items:center;min-height:9rem">
+        <span class="wordmark" style="font-size:var(--fg-text-4xl);line-height:var(--fg-leading-4xl)">Fit<span>Gear</span></span>
+      </div>
+      <div class="card" style="display:grid;place-items:center;min-height:9rem">
+        <span class="wordmark on-light" style="font-size:var(--fg-text-4xl);line-height:var(--fg-leading-4xl)">Fit<span>Gear</span></span>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:var(--fg-space-2)">Barlow Condensed 700, chữ HOA. "GEAR" màu <code>#F97316</code> trên nền tối, <code>#C2410C</code> trên nền sáng (chữ cam tươi trên trắng chỉ 2.80:1).</p>
+  </section>
+
+  <!-- ================= Colors ================= -->
+  <section aria-labelledby="s-color">
+    <h2 id="s-color">Bảng màu và tương phản</h2>
+    <p class="small muted" style="margin-bottom:var(--fg-space-4)">Tỉ lệ tính trực tiếp bằng JavaScript từ biến trong <code>tokens.css</code> (WCAG 2.x). Chữ cần ≥ 4.5:1; viền input, focus ring, gạch chân tab cần ≥ 3:1.</p>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <!-- ================= Type ================= -->
+  <section aria-labelledby="s-type">
+    <h2 id="s-type">Thang chữ</h2>
+    <div class="card">
+      <div class="type-row"><span class="type-meta">4xl 36/44 · Condensed 700</span><span style="font-family:var(--fg-font-display);font-weight:700;font-size:var(--fg-text-4xl);line-height:var(--fg-leading-4xl)">Trang bị cho mọi buổi tập</span></div>
+      <div class="type-row"><span class="type-meta">3xl 30/36 · Condensed 700 · H1</span><span style="font-family:var(--fg-font-display);font-weight:700;font-size:var(--fg-text-3xl);line-height:var(--fg-leading-3xl)">Đơn của tôi</span></div>
+      <div class="type-row"><span class="type-meta">2xl 24/30 · Condensed 700 · H2</span><span style="font-family:var(--fg-font-display);font-weight:700;font-size:var(--fg-text-2xl);line-height:var(--fg-leading-2xl)">Tổng cộng: <span class="num">2.390.000 đ</span></span></div>
+      <div class="type-row"><span class="type-meta">xl 20/28 · Condensed 600</span><span style="font-family:var(--fg-font-display);font-weight:600;font-size:var(--fg-text-xl);line-height:var(--fg-leading-xl)">Thông tin thanh toán</span></div>
+      <div class="type-row"><span class="type-meta">lg 18/28 · Barlow 600</span><span style="font-weight:600;font-size:var(--fg-text-lg);line-height:var(--fg-leading-lg)">Áo thun tập gym thấm hút mồ hôi</span></div>
+      <div class="type-row"><span class="type-meta">base 16/24 · Barlow 400</span><span>Quý khách vui lòng chọn size trước khi thêm sản phẩm vào giỏ hàng. Đơn được xử lý tự động, trạng thái cập nhật sau vài giây.</span></div>
+      <div class="type-row"><span class="type-meta">sm 14/20 · Barlow 400</span><span class="small">Đế EVA êm chân, mũ giày dệt thoáng khí · Ngày tạo 09/12/2026 10:00</span></div>
+      <div class="type-row"><span class="type-meta">xs 12/16 · Barlow 600 HOA</span><span class="eyebrow">Giày · Dụng cụ tập · Phụ kiện</span></div>
+      <div class="type-row"><span class="type-meta">Dấu chồng (kiểm tra line-height)</span><span style="font-family:var(--fg-font-display);font-weight:700;font-size:var(--fg-text-3xl);line-height:1.2">Ổn định · Ậm ừ · Hữu ích · Kỹ thuật · ĐƠN ĐÃ HỦY</span></div>
+      <div class="type-row"><span class="type-meta">mono · mã đơn</span><span class="mono">7d9e4a1c</span></div>
+    </div>
+  </section>
+
+  <!-- ================= Buttons ================= -->
+  <section aria-labelledby="s-btn">
+    <h2 id="s-btn">Nút</h2>
+    <div class="card scroll-x">
+      <table class="state-table">
+        <thead><tr><th scope="col">Biến thể</th><th scope="col">Mặc định</th><th scope="col">Hover</th><th scope="col">Focus</th><th scope="col">Nhấn</th><th scope="col">Đang tải</th><th scope="col">Khoá</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">primary</th>
+            <td><button class="btn btn-primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Đặt hàng</button></td>
+            <td><button class="btn btn-primary is-hover" type="button">Đặt hàng</button></td>
+            <td><button class="btn btn-primary is-focus" type="button">Đặt hàng</button></td>
+            <td><button class="btn btn-primary is-active" type="button">Đặt hàng</button></td>
+            <td><button class="btn btn-primary" type="button" disabled aria-busy="true"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg>Đang đặt hàng…</button></td>
+            <td><button class="btn btn-primary" type="button" disabled>Đặt hàng</button></td></tr>
+          <tr><th scope="row">outline</th>
+            <td><button class="btn btn-outline" type="button">Lọc</button></td>
+            <td><button class="btn btn-outline is-hover" type="button">Lọc</button></td>
+            <td><button class="btn btn-outline is-focus" type="button">Lọc</button></td>
+            <td><button class="btn btn-outline is-active" type="button">Lọc</button></td>
+            <td><button class="btn btn-outline" type="button" disabled aria-busy="true"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg>Đang lọc…</button></td>
+            <td><button class="btn btn-outline" type="button" disabled>Lọc</button></td></tr>
+          <tr><th scope="row">ghost (icon)</th>
+            <td><button class="btn btn-ghost btn-icon" type="button" aria-label="Xoá khỏi giỏ"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>
+            <td><button class="btn btn-ghost btn-icon is-hover" type="button" aria-label="Xoá khỏi giỏ"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>
+            <td><button class="btn btn-ghost btn-icon is-focus" type="button" aria-label="Xoá khỏi giỏ"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>
+            <td><button class="btn btn-ghost btn-icon is-active" type="button" aria-label="Xoá khỏi giỏ"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>
+            <td><button class="btn btn-ghost btn-icon" type="button" disabled aria-label="Đang xoá"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg></button></td>
+            <td><button class="btn btn-ghost btn-icon" type="button" disabled aria-label="Xoá khỏi giỏ"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td></tr>
+          <tr><th scope="row">destructive</th>
+            <td><button class="btn btn-destructive" type="button">Hủy đơn</button></td>
+            <td><button class="btn btn-destructive is-hover" type="button">Hủy đơn</button></td>
+            <td><button class="btn btn-destructive is-focus" type="button">Hủy đơn</button></td>
+            <td><button class="btn btn-destructive is-active" type="button">Hủy đơn</button></td>
+            <td><button class="btn btn-destructive" type="button" disabled aria-busy="true"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg>Đang hủy…</button></td>
+            <td><button class="btn btn-destructive" type="button" disabled>Hủy đơn</button></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:var(--fg-space-3)">Cột Hover/Focus/Nhấn được ép bằng class để xem tĩnh; các nút ở cột Mặc định có hover và focus thật (bấm Tab).</p>
+    </div>
+  </section>
+
+  <!-- ================= Form ================= -->
+  <section aria-labelledby="s-form">
+    <h2 id="s-form">Form</h2>
+    <div class="grid-2">
+      <form class="card stack" novalidate onsubmit="return false">
+        <h3>Đăng nhập</h3>
+        <div class="field">
+          <label class="label" for="email">Email <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="email" type="email" autocomplete="email" value="alice@fitgear" aria-invalid="true" aria-describedby="email-err" required>
+          <p class="error-msg" id="email-err" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Email không đúng định dạng, ví dụ: ten@email.com</p>
+        </div>
+        <div class="field">
+          <label class="label" for="pw">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
+          <input class="input is-focus" id="pw" type="password" autocomplete="current-password" value="matkhau123" aria-describedby="pw-help" required>
+          <p class="helper" id="pw-help">Tối thiểu 8 ký tự.</p>
+        </div>
+        <div class="alert alert-error" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div>Email hoặc mật khẩu không đúng.</div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Đăng nhập</button>
+      </form>
+      <div class="card stack">
+        <h3>Phương thức thanh toán</h3>
+        <fieldset style="border:0;margin:0;padding:0;display:grid;gap:var(--fg-space-1)">
+          <legend class="sr-only">Phương thức thanh toán</legend>
+          <label class="radio-row"><input type="radio" name="pm" checked> Thẻ tín dụng</label>
+          <label class="radio-row"><input type="radio" name="pm"> Ví điện tử</label>
+          <label class="radio-row"><input type="radio" name="pm"> Chuyển khoản</label>
+        </fieldset>
+        <div class="field">
+          <label class="label" for="uid">User ID</label>
+          <input class="input" id="uid" type="text" placeholder="VD: 3f1c9a0b" aria-describedby="uid-help">
+          <p class="helper" id="uid-help">Lọc đơn theo người mua (admin).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Tabs + chips ================= -->
+  <section aria-labelledby="s-tabs">
+    <h2 id="s-tabs">Tab danh mục và chip size</h2>
+    <div class="card stack">
+      <div class="tabs" role="tablist" aria-label="Danh mục sản phẩm" id="tabs">
+        <button class="tab" role="tab" aria-selected="false" type="button">Tất cả</button>
+        <button class="tab" role="tab" aria-selected="false" type="button">Quần áo</button>
+        <button class="tab" role="tab" aria-selected="true" type="button">Giày</button>
+        <button class="tab" role="tab" aria-selected="false" type="button">Dụng cụ tập</button>
+        <button class="tab" role="tab" aria-selected="false" type="button">Phụ kiện</button>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <div class="stack" style="gap:var(--fg-space-2)">
+          <span class="label" id="size-a">Size giày</span>
+          <div class="chips" role="group" aria-labelledby="size-a" data-chips>
+            <button class="chip" type="button" aria-pressed="false">39</button>
+            <button class="chip" type="button" aria-pressed="false">40</button>
+            <button class="chip" type="button" aria-pressed="false">41</button>
+            <button class="chip" type="button" aria-pressed="true">42</button>
+            <button class="chip" type="button" aria-pressed="false">43</button>
+            <button class="chip" type="button" aria-pressed="false">44</button>
+          </div>
+        </div>
+        <div class="stack" style="gap:var(--fg-space-2)">
+          <span class="label" id="size-b">Size áo</span>
+          <div class="chips" role="group" aria-labelledby="size-b" data-chips>
+            <button class="chip" type="button" aria-pressed="false">S</button>
+            <button class="chip" type="button" aria-pressed="true">M</button>
+            <button class="chip" type="button" aria-pressed="false">L</button>
+            <button class="chip" type="button" aria-pressed="false">XL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Status badges ================= -->
+  <section aria-labelledby="s-status">
+    <h2 id="s-status">Trạng thái đơn và thanh toán</h2>
+    <div class="grid-2">
+      <div class="card scroll-x">
+        <h3 style="margin-bottom:var(--fg-space-3)">Đơn hàng</h3>
+        <table class="badge-table">
+          <thead><tr><th scope="col">Giá trị</th><th scope="col">Tag</th><th scope="col">Tương phản</th></tr></thead>
+          <tbody>
+            <tr><td><code>PENDING</code></td><td><span class="badge badge-pending"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg>Đang xử lý</span></td><td class="num" data-ratio="--status-pending-foreground|--status-pending"></td></tr>
+            <tr><td><code>PAID</code></td><td><span class="badge badge-paid"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Đã thanh toán</span></td><td class="num" data-ratio="--status-paid-foreground|--status-paid"></td></tr>
+            <tr><td><code>FAILED</code></td><td><span class="badge badge-failed"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Thất bại</span></td><td class="num" data-ratio="--status-failed-foreground|--status-failed"></td></tr>
+            <tr><td><code>CANCELLED</code></td><td><span class="badge badge-cancelled"><svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg>Đã hủy</span></td><td class="num" data-ratio="--status-cancelled-foreground|--status-cancelled"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card scroll-x">
+        <h3 style="margin-bottom:var(--fg-space-3)">Thanh toán</h3>
+        <table class="badge-table">
+          <thead><tr><th scope="col">Giá trị</th><th scope="col">Tag</th><th scope="col">Tương phản</th></tr></thead>
+          <tbody>
+            <tr><td><code>SUCCESS</code></td><td><span class="badge badge-paid"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Thành công</span></td><td class="num" data-ratio="--status-paid-foreground|--status-paid"></td></tr>
+            <tr><td><code>FAILED</code></td><td><span class="badge badge-failed"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Thất bại</span></td><td class="num" data-ratio="--status-failed-foreground|--status-failed"></td></tr>
+            <tr><td><code>REFUNDED</code></td><td><span class="badge badge-refunded"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Đã hoàn tiền</span></td><td class="num" data-ratio="--status-refunded-foreground|--status-refunded"></td></tr>
+            <tr><td><code>CANCELLED</code></td><td><span class="badge badge-cancelled"><svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg>Đã hủy</span></td><td class="num" data-ratio="--status-cancelled-foreground|--status-cancelled"></td></tr>
+            <tr><td><code>(chưa có)</code></td><td><span class="badge badge-pending"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg>Đang xử lý</span></td><td class="num" data-ratio="--status-pending-foreground|--status-pending"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Alerts ================= -->
+  <section aria-labelledby="s-alert">
+    <h2 id="s-alert">Alert</h2>
+    <div class="stack">
+      <div class="alert alert-info" role="status">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <div><p class="alert-title">Đơn đang chờ thanh toán</p><p>Trạng thái tự cập nhật mỗi 3 giây, bạn không cần tải lại trang.</p></div>
+      </div>
+      <div class="alert alert-warning" role="status">
+        <svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>
+        <div><p class="alert-title">Không lấy được thông tin thanh toán</p><p>Dịch vụ thanh toán đang chậm, đang thử lại. Thông tin đơn hàng vẫn hiển thị bình thường.</p></div>
+      </div>
+      <div class="alert alert-error" role="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div><p class="alert-title">Thanh toán thất bại</p><p>Lý do: thẻ bị từ chối. Bạn có thể đặt lại đơn mới.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Product + table ================= -->
+  <section aria-labelledby="s-product">
+    <h2 id="s-product">Thẻ sản phẩm và bảng đơn</h2>
+    <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),auto))">
+      <article class="product" aria-labelledby="p-name">
+        <div class="product-img" role="img" aria-label="Chưa có ảnh: Giày chạy bộ đệm êm">
+          <svg class="icon" aria-hidden="true"><use href="#i-footprints"/></svg>
+        </div>
+        <div class="product-body">
+          <span class="eyebrow">Giày</span>
+          <div>
+            <h3 id="p-name" class="product-name" style="font-family:var(--fg-font-body)">Giày chạy bộ đệm êm</h3>
+            <p class="product-desc" title="Đế EVA êm chân, mũ giày dệt thoáng khí">Đế EVA êm chân, mũ giày dệt thoáng khí</p>
+          </div>
+          <p class="price">1.490.000 đ</p>
+          <div class="stack" style="gap:var(--fg-space-2)">
+            <span class="label" id="p-size">Size</span>
+            <div class="chips" role="group" aria-labelledby="p-size" data-chips data-product>
+              <button class="chip" type="button" aria-pressed="false">39</button>
+              <button class="chip" type="button" aria-pressed="false">40</button>
+              <button class="chip" type="button" aria-pressed="false">41</button>
+              <button class="chip" type="button" aria-pressed="false">42</button>
+              <button class="chip" type="button" aria-pressed="false">43</button>
+              <button class="chip" type="button" aria-pressed="false">44</button>
+            </div>
+          </div>
+          <div class="qty-row">
+            <span class="label" id="p-qty">Số lượng</span>
+            <div class="stepper" role="group" aria-labelledby="p-qty">
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="Giảm số lượng" data-step="-1"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <output id="qty" aria-live="polite">1</output>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="Tăng số lượng" data-step="1"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" type="button" id="add" disabled aria-describedby="add-hint"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Thêm vào giỏ</button>
+          <p class="helper" id="add-hint">Chọn size để thêm vào giỏ.</p>
+        </div>
+      </article>
+
+      <div class="stack" style="align-content:start">
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="sr-only">Đơn của tôi</caption>
+            <thead><tr><th scope="col">Mã đơn</th><th scope="col">Ngày tạo</th><th scope="col" class="right">Tổng tiền</th><th scope="col">Trạng thái</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead>
+            <tbody>
+              <tr><td class="mono">7d9e4a1c</td><td class="num">09/12/2026 10:00</td><td class="right num">2.580.000 đ</td><td><span class="badge badge-paid"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Đã thanh toán</span></td><td><button class="btn btn-outline btn-sm" type="button">Xem</button></td></tr>
+              <tr><td class="mono">51ab03f2</td><td class="num">09/12/2026 09:40</td><td class="right num">490.000 đ</td><td><span class="badge badge-pending"><svg class="icon spin" aria-hidden="true"><use href="#i-loader"/></svg>Đang xử lý</span></td><td><button class="btn btn-outline btn-sm" type="button">Xem</button></td></tr>
+              <tr><td class="mono">0c3f88d0</td><td class="num">08/12/2026 21:10</td><td class="right num">890.000 đ</td><td><span class="badge badge-failed"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Thất bại</span></td><td><button class="btn btn-outline btn-sm" type="button">Xem</button></td></tr>
+              <tr><td class="mono">a41e7b95</td><td class="num">07/12/2026 15:22</td><td class="right num">1.250.000 đ</td><td><span class="badge badge-cancelled"><svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg>Đã hủy</span></td><td><button class="btn btn-outline btn-sm" type="button">Xem</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--fg-space-4)">
+          <div class="card stack" aria-busy="true" aria-label="Đang tải danh sách đơn" style="gap:var(--fg-space-3)">
+            <span class="eyebrow">Đang tải</span>
+            <div class="skeleton" style="height:1rem;width:70%"></div>
+            <div class="skeleton" style="height:1rem;width:90%"></div>
+            <div class="skeleton" style="height:1rem;width:55%"></div>
+          </div>
+          <div class="card empty">
+            <svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>
+            <p>Chưa có đơn nào.</p>
+            <button class="btn btn-outline btn-sm" type="button">Xem sản phẩm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ---- WCAG contrast from CSS variables ----
+  const root = getComputedStyle(document.documentElement);
+  const v = name => root.getPropertyValue(name).trim();
+  function toRgb(c) {
+    const el = document.createElement('span'); el.style.color = c; document.body.appendChild(el);
+    const m = getComputedStyle(el).color.match(/\d+(\.\d+)?/g).map(Number); el.remove(); return m.slice(0, 3);
+  }
+  const lum = c => { const [r, g, b] = toRgb(c).map(x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const hex = c => '#' + toRgb(c).map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const fmt = r => r.toFixed(2) + ':1';
+
+  // [tên, biến nền, biến chữ trên mẫu, danh sách kiểm tra [nhãn, fg, bg, ngưỡng]]
+  const swatches = [
+    ['Nền trang', '--fg-page', '--fg-text', [['Chữ chính', '--fg-text', '--fg-page', 4.5], ['Chữ phụ', '--fg-text-muted', '--fg-page', 4.5], ['Giá/link cam', '--fg-orange-text', '--fg-page', 4.5]]],
+    ['Bề mặt (thẻ)', '--fg-surface', '--fg-text', [['Chữ chính', '--fg-text', '--fg-surface', 4.5], ['Chữ phụ', '--fg-text-muted', '--fg-surface', 4.5]]],
+    ['Header', '--fg-header', '--fg-header-text', [['Chữ header', '--fg-header-text', '--fg-header', 4.5], ['Chữ phụ header', '--fg-header-muted', '--fg-header', 4.5], ['Cam (gạch nav, focus)', '--fg-orange', '--fg-header', 3]]],
+    ['Cam chính · nút', '--fg-orange', '--fg-on-orange', [['Chữ tối trên cam', '--fg-on-orange', '--fg-orange', 4.5], ['Chữ trắng (loại)', '--fg-surface', '--fg-orange', 4.5]]],
+    ['Cam hover', '--fg-orange-hover', '--fg-on-orange', [['Chữ tối trên cam', '--fg-on-orange', '--fg-orange-hover', 4.5], ['Chữ trắng (loại)', '--fg-surface', '--fg-orange-hover', 4.5], ['Gạch tab trên trắng', '--fg-orange-hover', '--fg-surface', 3]]],
+    ['Cam chữ · ring', '--fg-orange-text', '--fg-surface', [['Giá trên trắng', '--fg-orange-text', '--fg-surface', 4.5], ['Chữ trắng trên nó', '--fg-surface', '--fg-orange-text', 4.5]]],
+    ['Chữ chính', '--fg-text', '--fg-surface', [['Trên trắng', '--fg-text', '--fg-surface', 4.5]]],
+    ['Chữ phụ', '--fg-text-muted', '--fg-surface', [['Trên trắng', '--fg-text-muted', '--fg-surface', 4.5]]],
+    ['Viền input', '--fg-input', '--fg-surface', [['Trên trắng (không phải chữ)', '--fg-input', '--fg-surface', 3]]],
+    ['Viền thẻ (trang trí)', '--fg-border', '--fg-text', [['Trên trắng, chỉ trang trí', '--fg-border', '--fg-surface', 0]]],
+    ['Nguy hiểm', '--fg-danger', '--fg-on-danger', [['Chữ trắng trên đỏ', '--fg-on-danger', '--fg-danger', 4.5], ['Chữ lỗi trên trắng', '--fg-danger-text', '--fg-surface', 4.5]]],
+    ['Alert info', '--alert-info', '--alert-info-foreground', [['Chữ', '--alert-info-foreground', '--alert-info', 4.5]]],
+    ['Alert warning', '--alert-warning', '--alert-warning-foreground', [['Chữ', '--alert-warning-foreground', '--alert-warning', 4.5]]],
+    ['Alert error', '--alert-error', '--alert-error-foreground', [['Chữ', '--alert-error-foreground', '--alert-error', 4.5]]],
+  ];
+  const box = document.getElementById('swatches');
+  for (const [name, bg, fg, checks] of swatches) {
+    const rows = checks.map(([label, f, b, need]) => {
+      const r = ratio(v(f), v(b));
+      const verdict = need === 0 ? '<span>trang trí</span>' : r >= need ? `<span class="pass">✓ ≥ ${need}</span>` : `<span class="fail">✗ &lt; ${need}</span>`;
+      return `<div class="ratio"><span>${label}</span><span><b>${fmt(r)}</b> ${verdict}</span></div>`;
+    }).join('');
+    box.insertAdjacentHTML('beforeend',
+      `<div class="swatch"><div class="swatch-chip" style="background:var(${bg});color:var(${fg})">${hex(v(bg))}</div>
+       <div class="swatch-body"><div class="name">${name} <code class="muted">${bg}</code></div>${rows}</div></div>`);
+  }
+  document.querySelectorAll('[data-ratio]').forEach(td => {
+    const [f, b] = td.dataset.ratio.split('|'); const r = ratio(v(f), v(b));
+    td.innerHTML = `${fmt(r)} <span style="color:var(${r >= 4.5 ? '--fg-paid-fg' : '--fg-failed-fg'})">${r >= 4.5 ? '✓' : '✗'}</span>`;
+  });
+
+  // ---- Tabs ----
+  const tabs = [...document.querySelectorAll('#tabs .tab')];
+  tabs.forEach(t => t.addEventListener('click', () => tabs.forEach(x => x.setAttribute('aria-selected', String(x === t)))));
+
+  // ---- Chips (chọn một) ----
+  document.querySelectorAll('[data-chips]').forEach(group => {
+    group.addEventListener('click', e => {
+      const chip = e.target.closest('.chip'); if (!chip) return;
+      group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+      if (group.hasAttribute('data-product')) {
+        const add = document.getElementById('add'); add.disabled = false;
+        document.getElementById('add-hint').textContent = 'Đã chọn size ' + chip.textContent + '.';
+      }
+    });
+  });
+
+  // ---- Stepper ----
+  const qty = document.getElementById('qty');
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    qty.textContent = Math.min(99, Math.max(1, Number(qty.textContent) + Number(b.dataset.step)));
+  }));
+</script>
+</body>
+</html>
