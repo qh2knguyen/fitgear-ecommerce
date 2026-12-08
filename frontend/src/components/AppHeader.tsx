@@ -48,10 +48,13 @@ export function AppHeader({
   user,
   onLogout,
   activePath,
+  wide = false,
 }: {
   user: Pick<User, 'fullName' | 'roles'>
   onLogout: () => void
   activePath?: string
+  /** Trang shop dùng container 1440px (pages/shop.md): header căn lề theo cùng bề rộng. */
+  wide?: boolean
 }) {
   const location = useLocation()
   const path = activePath ?? location.pathname
@@ -63,7 +66,7 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-40 h-(--fg-header-h) bg-header text-header-foreground">
-      <div className="mx-auto flex h-full max-w-(--fg-container) items-center gap-8 px-4 md:px-6">
+      <div className={cn('mx-auto flex h-full items-center gap-8 px-4 md:px-6', wide ? 'max-w-360' : 'max-w-(--fg-container)')}>
         <Link to={home} aria-label="FitGear, về trang chính" className={cn('rounded-sm outline-offset-4', onDark)}>
           <Wordmark />
         </Link>

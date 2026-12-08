@@ -1,7 +1,7 @@
 /**
  * /dev/design: trang duyệt thiết kế (chỉ có khi import.meta.env.DEV).
  * Mỗi biến thể là một khung có tiêu đề đánh số. Nhóm 0 = nền tảng design system;
- * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau.
+ * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau. Nhóm 3 (shop) nhúng iframe /dev/frame/shop.
  */
 import {
   CircleAlert,
@@ -13,7 +13,7 @@ import {
   Trash2,
   TriangleAlert as WarnIcon,
 } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
 import { EmptyState } from '@/components/EmptyState'
@@ -69,6 +69,17 @@ const toc: { group: string; items: TocItem[] }[] = [
       { id: 's-2', title: '2. Đăng ký' },
       { id: 's-2a', title: '2a. Đăng ký — Lỗi validate' },
       { id: 's-2b', title: '2b. Đăng ký — Đang gửi' },
+    ],
+  },
+  {
+    group: '3. Sản phẩm + giỏ',
+    items: [
+      { id: 's-3', title: '3. Tất cả sản phẩm' },
+      { id: 's-3a', title: '3a. Tab Giày, đã chọn size' },
+      { id: 's-3b', title: '3b. Giỏ rỗng' },
+      { id: 's-3c', title: '3c. Đặt hàng lỗi 503' },
+      { id: 's-3d', title: '3d. Đang tải' },
+      { id: 's-3e', title: '3e. Màn hình 375px' },
     ],
   },
 ]
@@ -584,6 +595,53 @@ const registerFilled: RegisterValues = {
   confirmPassword: 'matkhau12',
 }
 
+// ---------------------------------------------------------------- 3. Sản phẩm + giỏ
+
+/**
+ * Trang shop chạy trong iframe (/dev/frame/shop?v=…) để media query theo đúng bề rộng của "cửa sổ" giả.
+ * Mặc định cửa sổ rộng 1280px (lưới 4 cột + cột giỏ) rồi thu nhỏ cho vừa khung; chiều cao tự giãn theo nội dung
+ * (trang con báo qua postMessage). Truyền `width` + `height` để có khung thiết bị cố định, không thu nhỏ (375 × 812).
+ */
+function ShopEmbed({ v, width, height }: { v: string; width?: number; height?: number }) {
+  const ref = useRef<HTMLIFrameElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const virtualWidth = width ?? 1280
+  const [autoHeight, setAutoHeight] = useState(900)
+  const [scale, setScale] = useState(1)
+
+  useEffect(() => {
+    if (height) return
+    const onMessage = (e: MessageEvent<{ type?: string; height?: number }>) => {
+      if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow) return
+      if (e.data?.type === 'fg-frame-height' && e.data.height) setAutoHeight(e.data.height)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [height])
+
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box || width) return
+    const ro = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / virtualWidth)))
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [width, virtualWidth])
+
+  const h = height ?? autoHeight
+  return (
+    <div ref={boxRef} className="overflow-hidden" style={{ height: h * scale }}>
+      <iframe
+        ref={ref}
+        src={`/dev/frame/shop?v=${v}`}
+        title={`Xem trước trang Sản phẩm, biến thể ${v}`}
+        loading="lazy"
+        className={cn('block origin-top-left border-0 bg-background', width && 'mx-auto rounded-lg border')}
+        style={{ width: virtualWidth, height: h, transform: scale < 1 ? `scale(${scale})` : undefined }}
+      />
+    </div>
+  )
+}
+
 // ---------------------------------------------------------------- Trang
 
 export default function DesignPage() {
@@ -678,6 +736,25 @@ export default function DesignPage() {
                 submitting
               />
             </AuthFrame>
+          </Frame>
+
+          <Frame id="s-3" note="iframe cửa sổ 1280px thu nhỏ vừa khung: lưới 4 cột + cột giỏ sticky. Thử chọn size, thêm, đặt hàng." bare>
+            <ShopEmbed v="3" />
+          </Frame>
+          <Frame id="s-3a" note="?category=FOOTWEAR; thẻ “Giày chạy bộ đệm êm” đã chọn size 42, thẻ còn lại khoá nút." bare>
+            <ShopEmbed v="3a" />
+          </Frame>
+          <Frame id="s-3b" note="“Giỏ hàng trống.”, Đặt hàng khoá." bare>
+            <ShopEmbed v="3b" />
+          </Frame>
+          <Frame id="s-3c" note="503 IDENTITY_UNAVAILABLE: Alert đỏ trong chân giỏ, trên nút; giỏ giữ nguyên." bare>
+            <ShopEmbed v="3c" />
+          </Frame>
+          <Frame id="s-3d" note="8 thẻ skeleton trong lưới; tab và giỏ vẫn dùng được." bare>
+            <ShopEmbed v="3d" />
+          </Frame>
+          <Frame id="s-3e" note="iframe 375 × 812, cuộn bên trong. Bấm nút nổi “Giỏ hàng · 3” để mở Sheet.">
+            <ShopEmbed v="3e" width={375} height={812} />
           </Frame>
         </main>
       </div>

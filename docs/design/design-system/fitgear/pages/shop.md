@@ -33,7 +33,7 @@ Kiểu tab như MASTER. Tab đang chọn đồng bộ lên URL (`/?category=FOOT
 | Sản phẩm một cỡ (`sizes: []`) | | Thay hàng chip bằng chữ "Một cỡ" 14px `#52525B`, giữ chỗ cao bằng 1 hàng chip để thẻ thẳng hàng |
 | Ảnh chưa có | ô thay thế | Icon lucide theo danh mục: Quần áo `Shirt`, Giày `Footprints`, Dụng cụ tập `Dumbbell`, Phụ kiện `Package`; 40px `#71717A`. Ảnh thật `loading="lazy"` |
 
-- Thứ tự trong thẻ: ảnh 1:1 → nhãn danh mục → tên → mô tả 1 dòng → giá → chip size (wrap, không thu nhỏ) → bộ đếm số lượng (1–99) → nút.
+- Thứ tự trong thẻ: ảnh 1:1 → nhãn danh mục → tên → mô tả 1 dòng → giá → chip size (wrap, không thu nhỏ) → bộ đếm số lượng (1–10 mỗi lần thêm; một dòng giỏ cộng dồn tối đa 99, giới hạn `quantity` của API) → nút.
 - Chưa chọn size: nút khoá, helper "Chọn size để thêm vào giỏ." (nối `aria-describedby`).
 - Bấm Thêm: toast "Đã thêm Giày chạy bộ đệm êm (size 42) × 1 vào giỏ." (`aria-live="polite"`, không chuyển focus); số lượng trong thẻ về 1, size giữ nguyên.
 
@@ -43,7 +43,7 @@ Cùng một nội dung cho cột phải và Sheet:
 
 - Tiêu đề H2 "Giỏ hàng" + số món ("3 món").
 - Mỗi dòng (gộp theo cặp sản phẩm + size): tên (14px 600, wrap tối đa 2 dòng), "Size 42" hoặc không có gì nếu một cỡ, bộ đếm nhỏ (nút 32px), thành tiền căn phải `tabular-nums`, nút ghost `Trash2` `aria-label="Xoá Giày chạy bộ đệm êm size 42 khỏi giỏ"`. Kẻ dưới mỗi dòng `#E4E4E7`.
-- Chân giỏ (dính đáy cột, không cuộn theo danh sách): Tổng (Barlow Condensed 700, 24px, căn phải) → nhóm radio "Thanh toán" (Thẻ tín dụng / Ví điện tử / Chuyển khoản; mặc định Thẻ tín dụng) → nút primary **Đặt hàng** rộng 100%, cao 44px.
+- Chân giỏ (dính đáy cột, không cuộn theo danh sách): Tổng (Barlow Condensed 700, 24px, căn phải) → nhóm radio "Phương thức thanh toán" (Thẻ tín dụng / Ví điện tử / Chuyển khoản; mặc định Thẻ tín dụng) → nút primary **Đặt hàng** rộng 100%, cao 44px.
 - Cột phải: `position: sticky; top: 64px + 24px`, `max-height: calc(100dvh - 112px)`; chỉ danh sách dòng cuộn bên trong.
 - Giỏ lưu `localStorage` (sống qua F5), xoá sau khi đặt hàng thành công.
 
@@ -63,7 +63,7 @@ Nội dung trang thêm `padding-bottom: 88px` để nút không che thẻ cuối
 | Giỏ rỗng | Icon `ShoppingCart` 32px + "Giỏ hàng trống." + "Chọn size và bấm Thêm vào giỏ." Nút Đặt hàng khoá |
 | Đang đặt hàng | Nút "Đang đặt hàng…" + spinner; khoá bộ đếm, nút xoá, radio |
 | Đặt hàng thành công | Xoá giỏ, chuyển `/orders/:id` (trang chi tiết hiện đơn `PENDING`) |
-| 503 `IDENTITY_UNAVAILABLE` | Alert warning **trong chân giỏ, trên nút Đặt hàng**: "Hệ thống đang bận, thử lại sau." Giữ nguyên giỏ |
+| 503 `IDENTITY_UNAVAILABLE` (và 5xx khác) | Alert **error** (đỏ) **trong chân giỏ, trên nút Đặt hàng**: tiêu đề "Chưa đặt được hàng", nội dung "Hệ thống đang bận, vui lòng thử lại sau." Giữ nguyên giỏ. Đỏ thay vì vàng (MASTER 2.4) vì thao tác đã thất bại, đơn chưa được tạo; vàng dành cho trang vẫn hiển thị được nhưng thiếu một phần (payment `available: false`). Chốt theo Prompt 4 (08/12) |
 | 400 (sai size, …) | Alert error trong chân giỏ với `response.message` |
 
 ## Không làm
