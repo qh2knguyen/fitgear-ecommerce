@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import type { MouseEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Money } from '@/components/Money'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { ShortId } from '@/components/ShortId'
@@ -45,6 +45,9 @@ function Head() {
  */
 export function OrdersTable({ orders }: { orders: OrderSummary[] }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  // Trang chi tiết dùng `from` cho link "Quay lại" (giữ bộ lọc và trang).
+  const state = { from: location.pathname + location.search }
 
   function onRowClick(e: MouseEvent<HTMLTableRowElement>, href: string) {
     // Bấm vào link "Xem" hay nút sao chép mã: để phần tử đó tự xử lý.
@@ -55,7 +58,7 @@ export function OrdersTable({ orders }: { orders: OrderSummary[] }) {
       window.open(href, '_blank', 'noopener')
       return
     }
-    navigate(href)
+    navigate(href, { state })
   }
 
   return (
@@ -90,6 +93,7 @@ export function OrdersTable({ orders }: { orders: OrderSummary[] }) {
               <TableCell className={cn(cellClass, 'text-right')}>
                 <Link
                   to={href}
+                  state={state}
                   aria-label={`Xem đơn ${shortId(o.id)}`}
                   className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 pr-2')}
                 >

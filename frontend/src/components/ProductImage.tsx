@@ -19,21 +19,25 @@ export function ProductImage({
   alt,
   category,
   className,
+  iconClassName,
 }: {
   src?: string | null
   alt: string
-  category: Category
+  /** Không biết danh mục (dòng đơn chỉ có productId) → icon gói hàng. */
+  category?: Category
   className?: string
+  /** Cỡ icon thay thế; ảnh nhỏ (40px) cần icon nhỏ hơn mặc định 40px. */
+  iconClassName?: string
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const showFallback = !src || failedSrc === src
-  const Icon = fallbackIcons[category]
+  const Icon = category ? fallbackIcons[category] : Package
 
   return (
     <div className={cn('relative aspect-square w-full overflow-hidden bg-muted', className)}>
       {showFallback ? (
         <div role="img" aria-label={`Chưa có ảnh: ${alt}`} className="absolute inset-0 grid place-items-center text-icon-muted">
-          <Icon className="size-10" strokeWidth={1.5} aria-hidden="true" />
+          <Icon className={cn('size-10', iconClassName)} strokeWidth={1.5} aria-hidden="true" />
         </div>
       ) : (
         <img

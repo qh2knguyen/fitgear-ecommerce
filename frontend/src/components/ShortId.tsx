@@ -5,8 +5,21 @@ import { Button } from '@/components/ui/button'
 import { shortId } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-/** Mã đơn/UUID: 8 ký tự đầu, monospace, UUID đầy đủ trong title; nút sao chép UUID đầy đủ. */
-export function ShortId({ id, copyable = true, className }: { id: string; copyable?: boolean; className?: string }) {
+/**
+ * Mã đơn/UUID: 8 ký tự đầu, monospace, UUID đầy đủ trong title; nút sao chép UUID đầy đủ.
+ * `inheritSize`: dùng cỡ chữ của phần tử cha (trong tiêu đề) thay vì 14px.
+ */
+export function ShortId({
+  id,
+  copyable = true,
+  inheritSize = false,
+  className,
+}: {
+  id: string
+  copyable?: boolean
+  inheritSize?: boolean
+  className?: string
+}) {
   const [copied, setCopied] = useState(false)
   const short = shortId(id)
 
@@ -28,7 +41,7 @@ export function ShortId({ id, copyable = true, className }: { id: string; copyab
 
   return (
     <span className={cn('inline-flex items-center gap-0.5', className)}>
-      <span className="font-mono text-sm" title={id}>
+      <span className={cn('font-mono', !inheritSize && 'text-sm')} title={id}>
         {short}
       </span>
       {copyable && (

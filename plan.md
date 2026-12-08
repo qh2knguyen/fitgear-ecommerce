@@ -221,7 +221,7 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 - [x] (07/12) Prompt 2: khởi tạo `frontend/` (Vite + React + TS, Tailwind 4, shadcn/ui, React Router, TanStack Query, Axios), theme từ `tokens.css`, header + component dùng chung, dữ liệu giả, trang duyệt `/dev/design`
 - [x] (07/12) Prompt 3: màn hình Đăng ký, Đăng nhập (validate form, lỗi server gắn vào đúng ô, biến thể sai mật khẩu / hết phiên); đã test thật với identity-service qua cấu hình preview `frontend-identity` (Vite proxy `/api` → :8081, vì chưa có Gateway)
 - [x] (08/12) Prompt 4: màn hình Sản phẩm + giỏ: tab danh mục, chọn size (bắt buộc với sản phẩm có size), số lượng, phương thức thanh toán, giỏ rỗng, lỗi 503; biến thể 3–3e trong `/dev/design` (iframe `/dev/frame/shop`). Đã kiểm tra bằng dữ liệu giả ở 1440/1024/375px; chưa thử với order-service thật (chờ Gateway, Prompt 8)
-- [ ] Prompt 5–6: màn hình Đơn của tôi + Chi tiết đơn (tự làm mới khi PENDING, nút hủy, đủ biến thể PAID/PENDING/FAILED/CANCELLED; Payment lỗi (fallback CB) hiện Alert trong thẻ thay vì màn hình trắng)
+- [x] (08/12) Prompt 5–6: màn hình Đơn của tôi + Chi tiết đơn (tự làm mới khi PENDING, nút hủy, đủ biến thể PAID/PENDING/FAILED/CANCELLED; Payment lỗi (fallback CB) hiện Alert trong thẻ thay vì màn hình trắng); biến thể 4–4d, 5–5h trong `/dev/design` (iframe `/dev/frame/orders`, `/dev/frame/order-detail`). Đã kiểm tra bằng dữ liệu giả ở 1280/375px; chưa thử với order-service thật (chờ Gateway, Prompt 8)
 - [ ] Prompt 7: trang Admin xem mọi đơn, trang 403/404
 - [ ] Prompt 8: nối API thật qua Gateway: Axios gắn JWT, 401 → về trang đăng nhập; chặn route theo role; chạy thử toàn luồng
 - [ ] Prompt 9: rà soát UX theo checklist của skill (1440px và 375px), sửa lỗi nặng/vừa

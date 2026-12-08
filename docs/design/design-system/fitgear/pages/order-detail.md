@@ -15,6 +15,23 @@
   5. Hàng hành động cuối trang, căn phải, cách trên 32px: nút destructive **Hủy đơn** (chỉ khi `PENDING` hoặc `PAID`).
 - Khoảng giữa các thẻ 24px; padding thẻ 24px (16px dưới 768px) như MASTER.
 
+## Thay đổi theo Prompt 6 (08/12/2026, người dùng chốt qua prompt; ghi đè các mục bên dưới)
+
+- Link quay lại ghi **"Quay lại"**, về đúng danh sách đã mở (giữ `?status=&page=` nhờ `state.from` của link trong bảng); mở thẳng URL thì về `/orders`.
+- Tiêu đề **"Đơn hàng 7d9e4a1c"** (ShortId cỡ chữ tiêu đề, có nút sao chép); dòng phụ giữ "Tạo lúc … · Thẻ tín dụng".
+- Thẻ Sản phẩm: cột **Size riêng** ("—" khi một cỡ), ảnh nhỏ 40px cạnh tên (tra `imageUrl` qua `GET /products`, thiếu thì ô thay thế),
+  cột "Số lượng"; dòng tổng ghi **"Tổng cộng"**.
+- Thẻ Thanh toán: **"Trạng thái" là một dòng trong `<dl>`** (không đặt pill ở tiêu đề thẻ). Payment chưa xử lý (đơn PENDING): **Alert xanh**
+  "Đang xử lý thanh toán, trang sẽ tự cập nhật…" kèm Phương thức / Trạng thái / Số tiền. Circuit Breaker: Alert vàng một câu
+  "Không lấy được thông tin thanh toán, đang thử lại…" + nút **"Thử lại"**.
+- FAILED: Alert đỏ trong thẻ Tiến trình "Thanh toán thất bại: {failureReason}" (lý do nguyên văn từ backend).
+- Nút **"Hủy đơn" dạng destructive outline** (viền + chữ `--fg-danger-text`, biến thể `destructive-outline` của Button). Hộp thoại:
+  tiêu đề **"Hủy đơn này?"**; PAID: "Đơn đã thanh toán sẽ được hoàn tiền."; PENDING: "Đơn … chưa thanh toán sẽ bị hủy, không khôi phục được.";
+  vẫn có ô "Lý do (không bắt buộc)"; nút **"Không"** (focus mặc định) · "Hủy đơn" (đỏ đặc, "Đang hủy…"). Lỗi khác 409 hiện Alert đỏ trong hộp, hộp không đóng.
+- Tự làm mới mỗi **2 giây** (không phải 2,5 giây) khi đơn PENDING, `payment.available = false`, **hoặc đơn vừa hủy mà Payment còn SUCCESS**
+  (chờ Saga hoàn tiền). Trường hợp cuối: bước 3 "Đã hủy" ở trạng thái đang thực hiện, ghi chú "Đang hoàn tiền"; khi thành REFUNDED, vùng status đọc "Đã hoàn tiền cho đơn."
+- 403 (đơn của người khác) hiển thị như 404 "Không tìm thấy đơn hàng." để không lộ đơn có tồn tại.
+
 ## Thanh tiến trình 3 bước (thành phần riêng)
 
 `<ol aria-label="Tiến trình đơn hàng">`, 3 bước: **Tạo đơn → Thanh toán → Hoàn tất**. Ngang ở ≥ 640px, dọc ở < 640px.

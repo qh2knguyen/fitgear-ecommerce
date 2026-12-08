@@ -1,8 +1,8 @@
 /**
  * /dev/design: trang duyệt thiết kế (chỉ có khi import.meta.env.DEV).
  * Mỗi biến thể là một khung có tiêu đề đánh số. Nhóm 0 = nền tảng design system;
- * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau. Nhóm 3 (shop) và 4 (đơn của tôi) nhúng iframe
- * /dev/frame/shop, /dev/frame/orders.
+ * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau. Nhóm 3 (shop), 4 (đơn của tôi) và 5 (chi tiết đơn)
+ * nhúng iframe /dev/frame/shop, /dev/frame/orders, /dev/frame/order-detail.
  */
 import {
   CircleAlert,
@@ -91,6 +91,20 @@ const toc: { group: string; items: TocItem[] }[] = [
       { id: 's-4b', title: '4b. Đang tải' },
       { id: 's-4c', title: '4c. Lỗi tải' },
       { id: 's-4d', title: '4d. Màn hình 375px' },
+    ],
+  },
+  {
+    group: '5. Chi tiết đơn',
+    items: [
+      { id: 's-5', title: '5. Đã thanh toán' },
+      { id: 's-5a', title: '5a. Đang xử lý' },
+      { id: 's-5b', title: '5b. Thanh toán thất bại' },
+      { id: 's-5c', title: '5c. Đã hủy, đã hoàn tiền' },
+      { id: 's-5d', title: '5d. Payment không phản hồi' },
+      { id: 's-5e', title: '5e. Xác nhận hủy đơn' },
+      { id: 's-5f', title: '5f. Đang tải' },
+      { id: 's-5g', title: '5g. Không tìm thấy' },
+      { id: 's-5h', title: '5h. Màn hình 375px' },
     ],
   },
 ]
@@ -613,7 +627,7 @@ const registerFilled: RegisterValues = {
  * Mặc định cửa sổ rộng 1280px (lưới 4 cột + cột giỏ) rồi thu nhỏ cho vừa khung; chiều cao tự giãn theo nội dung
  * (trang con báo qua postMessage). Truyền `width` + `height` để có khung thiết bị cố định, không thu nhỏ (375 × 812).
  */
-const embedTitles = { shop: 'Sản phẩm', orders: 'Đơn của tôi' } as const
+const embedTitles = { shop: 'Sản phẩm', orders: 'Đơn của tôi', 'order-detail': 'Chi tiết đơn' } as const
 
 function PageEmbed({
   page = 'shop',
@@ -794,6 +808,34 @@ export default function DesignPage() {
           </Frame>
           <Frame id="s-4d" note="iframe 375 × 812: bảng đổi thành danh sách thẻ, mỗi đơn là một link cao ≥ 64px.">
             <PageEmbed page="orders" v="4d" width={375} height={812} />
+          </Frame>
+
+          <Frame id="s-5" note="PAID: cả 3 bước xong, thẻ Thanh toán đủ 5 dòng. Bấm “Hủy đơn” → xác nhận → “Đang hoàn tiền” → 2,5 giây sau “Đã hoàn tiền” (giả lập Saga)." bare>
+            <PageEmbed page="order-detail" v="5" />
+          </Frame>
+          <Frame id="s-5a" note="PENDING: bước 2 đang chạy, thẻ Thanh toán là Alert xanh; trang thật tự làm mới mỗi 2 giây." bare>
+            <PageEmbed page="order-detail" v="5a" />
+          </Frame>
+          <Frame id="s-5b" note="FAILED: bước 2 lỗi, Alert đỏ với lý do từ backend trong thẻ Tiến trình; không có nút hủy." bare>
+            <PageEmbed page="order-detail" v="5b" />
+          </Frame>
+          <Frame id="s-5c" note="CANCELLED + REFUNDED: bước 3 “Đã hủy” màu xám, dòng “Lý do hủy”; không có nút hủy." bare>
+            <PageEmbed page="order-detail" v="5c" />
+          </Frame>
+          <Frame id="s-5d" note="Circuit Breaker mở (payment.available = false): chỉ thẻ Thanh toán là Alert vàng + “Thử lại”, phần còn lại bình thường. Bấm “Thử lại” để lấy lại." bare>
+            <PageEmbed page="order-detail" v="5d" />
+          </Frame>
+          <Frame id="s-5e" note="Hộp thoại mở sẵn (đơn PAID): câu hoàn tiền, ô lý do, “Không” được focus mặc định." bare>
+            <PageEmbed page="order-detail" v="5e" />
+          </Frame>
+          <Frame id="s-5f" note="Skeleton: tiêu đề + pill, 3 vòng tròn, 3 dòng sản phẩm, 4 dòng thanh toán." bare>
+            <PageEmbed page="order-detail" v="5f" />
+          </Frame>
+          <Frame id="s-5g" note="404 ORDER_NOT_FOUND (cả 403: đơn của người khác) → trạng thái rỗng + “Về Đơn của tôi”." bare>
+            <PageEmbed page="order-detail" v="5g" />
+          </Frame>
+          <Frame id="s-5h" note="iframe 375 × 812: tiến trình dọc, mỗi dòng sản phẩm 2 tầng, thẻ Thanh toán dưới thẻ Sản phẩm.">
+            <PageEmbed page="order-detail" v="5h" width={375} height={812} />
           </Frame>
         </main>
       </div>

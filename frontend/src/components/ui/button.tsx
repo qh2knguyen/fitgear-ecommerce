@@ -15,6 +15,9 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground enabled:hover:bg-primary-hover",
         destructive: "bg-destructive text-destructive-foreground enabled:hover:bg-destructive-hover",
+        // Hủy đơn ngoài trang: viền + chữ đỏ (6.47:1 trên trắng), nút đỏ đặc để dành cho hộp xác nhận.
+        "destructive-outline":
+          "border border-danger-text bg-card text-danger-text enabled:hover:bg-status-failed",
         outline:
           "border border-border-strong bg-card font-medium text-foreground enabled:hover:bg-accent",
         secondary: "bg-secondary font-medium text-secondary-foreground enabled:hover:bg-border",
