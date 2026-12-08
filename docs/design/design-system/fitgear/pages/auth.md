@@ -56,7 +56,7 @@
 | Trạng thái | Hiển thị |
 | --- | --- |
 | Đang gửi | Nút: icon `LoaderCircle` xoay + "Đang đăng nhập…" / "Đang tạo tài khoản…", khoá nút và các ô |
-| Phiên hết hạn (bị đẩy về từ 401, `/login?reason=expired`) | Alert **warning** (vàng, icon `TriangleAlert`) đầu thẻ: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại." Vàng thay vì info vì người dùng bị đăng xuất ngoài ý muốn và cần làm lại một việc |
+| Phiên hết hạn (bị đẩy về từ 401 hoặc token hết hạn, `/login?expired=1`) | Alert **warning** (vàng, icon `TriangleAlert`) đầu thẻ: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại." Vàng thay vì info vì người dùng bị đăng xuất ngoài ý muốn và cần làm lại một việc |
 | Đăng ký thành công | Toast "Tạo tài khoản thành công. Mời bạn đăng nhập." → `/login` với email điền sẵn, focus ô Mật khẩu |
 | Đăng nhập thành công | CUSTOMER → `/`, ADMIN → `/admin/orders` (không toast) |
 

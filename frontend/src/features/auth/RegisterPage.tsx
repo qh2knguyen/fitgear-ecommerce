@@ -1,10 +1,9 @@
-import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { toApiError } from '@/lib/api'
-import { register } from './api'
 import { AuthLayout } from './AuthLayout'
+import { useRegister } from './queries'
 import { RegisterForm } from './RegisterForm'
 import { authMessages, mapServerFieldErrors, type FieldErrorMap, type RegisterValues } from './schemas'
 
@@ -21,8 +20,7 @@ export default function RegisterPage() {
     document.title = 'Tạo tài khoản · FitGear'
   }, [])
 
-  const mutation = useMutation({
-    mutationFn: register,
+  const mutation = useRegister({
     onSuccess: (user) => {
       toast.success(authMessages.registered)
       navigate('/login', { state: { email: user.email } })

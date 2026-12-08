@@ -1,20 +1,16 @@
 import { FileQuestionMark, Lock } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { clearSession, homeFor, readSession } from '@/features/auth/session'
+import { useAuth } from '@/features/auth/useAuth'
+import { homeFor } from '@/lib/session'
 import { ErrorScreen } from './ErrorScreen'
 import { errorMessages } from './messages'
 
 /** Header (nếu đã đăng nhập) + trang chủ theo role: ADMIN → /admin/orders, khách → /. */
 function useSessionChrome() {
-  const session = readSession()
-  const navigate = useNavigate()
+  const { user, signOut } = useAuth()
   return {
-    user: session?.user,
-    homeHref: session ? homeFor(session.user) : '/',
-    onLogout: () => {
-      clearSession()
-      navigate('/login', { replace: true })
-    },
+    user: user ?? undefined,
+    homeHref: user ? homeFor(user) : '/',
+    onLogout: () => signOut(),
   }
 }
 

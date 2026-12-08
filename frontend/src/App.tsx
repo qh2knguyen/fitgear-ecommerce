@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AdminOrdersPage from '@/features/admin/AdminOrdersPage'
+import { RequireAuth, RequireRole } from '@/features/auth/guards'
 import LoginPage from '@/features/auth/LoginPage'
 import RegisterPage from '@/features/auth/RegisterPage'
 import { NotFoundPage } from '@/features/errors/pages'
@@ -21,10 +22,18 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/" element={<ShopPage />} />
-      <Route path="/orders" element={<OrdersPage />} />
-      <Route path="/orders/:id" element={<OrderDetailPage />} />
-      <Route path="/admin/orders" element={<AdminOrdersPage />} />
+      <Route element={<RequireAuth />}>
+        {/* Mua hàng và "Đơn của tôi": API chỉ cho CUSTOMER (docs/api.md), ADMIN mở thì thấy 403. */}
+        <Route element={<RequireRole role="ROLE_CUSTOMER" />}>
+          <Route path="/" element={<ShopPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+        </Route>
+        {/* Chủ đơn hoặc ADMIN (mở từ bảng quản lý); đơn của người khác → backend 403, trang hiện "không tìm thấy". */}
+        <Route path="/orders/:id" element={<OrderDetailPage />} />
+        <Route element={<RequireRole role="ROLE_ADMIN" />}>
+          <Route path="/admin/orders" element={<AdminOrdersPage />} />
+        </Route>
+      </Route>
       {DesignPage && (
         <Route
           path="/dev/design"

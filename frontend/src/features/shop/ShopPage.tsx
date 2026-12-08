@@ -1,24 +1,24 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
+import { useAuth, useSession } from '@/features/auth/useAuth'
 import { toApiError } from '@/lib/api'
 import { shortId } from '@/lib/format'
 import type { PaymentMethod } from '@/types/api'
-import { clearSession, readSession } from '@/features/auth/session'
-import { createOrder, fetchProducts } from './api'
 import { toOrderRequest, useCart } from './cart'
 import { parseCategory, type CategoryFilter } from './categories'
 import { addedToast, orderErrorFor, shopMessages } from './messages'
+import { useCreateOrder, useProducts } from './queries'
 import { ShopView } from './ShopView'
 
 /**
- * / (CUSTOMER): lấy sản phẩm theo tab (đồng bộ `?category=` trên URL), giỏ ở localStorage, đặt hàng.
- * Chặn route theo role đầy đủ làm ở Prompt 8; tạm thời chưa đăng nhập thì về /login.
+ * / (CUSTOMER, route bọc RequireAuth + RequireRole): lấy sản phẩm theo tab (đồng bộ `?category=` trên URL),
+ * giỏ ở localStorage, đặt hàng. 401 do interceptor của `api` xử lý (về /login?expired=1).
  */
 export default function ShopPage() {
-  const session = readSession()
+  const { user } = useSession()
+  const { signOut } = useAuth()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const category = parseCategory(params.get('category'))
@@ -30,15 +30,10 @@ export default function ShopPage() {
     document.title = 'Sản phẩm · FitGear'
   }, [])
 
-  const productsQuery = useQuery({
-    queryKey: ['products', category],
-    queryFn: () => fetchProducts(category === 'ALL' ? undefined : category),
-    // Tab mới: skeleton trong lưới; tab đã xem: hiện ngay dữ liệu trong cache rồi làm mới ngầm.
-    enabled: Boolean(session),
-  })
+  // Tab mới: skeleton trong lưới; tab đã xem: hiện ngay dữ liệu trong cache rồi làm mới ngầm.
+  const productsQuery = useProducts(category)
 
-  const order = useMutation({
-    mutationFn: createOrder,
+  const order = useCreateOrder({
     onSuccess: (created) => {
       cart.clear()
       toast.success(shopMessages.orderCreated, { description: `Mã đơn ${shortId(created.id)}` })
@@ -46,16 +41,10 @@ export default function ShopPage() {
     },
     onError: (err) => {
       const e = toApiError(err)
-      if (e.status === 401) {
-        clearSession()
-        navigate('/login?reason=expired', { replace: true })
-        return
-      }
+      if (e.status === 401) return // interceptor đã đăng xuất
       setOrderError(orderErrorFor(e))
     },
   })
-
-  if (!session) return <Navigate to="/login" replace />
 
   const setCategory = (c: CategoryFilter) => {
     setParams(c === 'ALL' ? {} : { category: c }, { replace: true })
@@ -65,14 +54,7 @@ export default function ShopPage() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <AppHeader
-        user={session.user}
-        wide
-        onLogout={() => {
-          clearSession()
-          navigate('/login', { replace: true })
-        }}
-      />
+      <AppHeader user={user} wide onLogout={() => signOut()} />
       <ShopView
         category={category}
         onCategoryChange={setCategory}

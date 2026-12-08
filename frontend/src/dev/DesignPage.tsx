@@ -765,7 +765,7 @@ export default function DesignPage() {
               />
             </AuthFrame>
           </Frame>
-          <Frame id="s-1b" note="Bị đẩy về từ 401 (/login?reason=expired): Alert vàng đầu thẻ." bare>
+          <Frame id="s-1b" note="Bị đẩy về từ 401 (/login?expired=1): Alert vàng đầu thẻ." bare>
             <AuthFrame>
               <LoginForm onSubmit={fakeSubmit('Đăng nhập')} sessionExpired />
             </AuthFrame>
