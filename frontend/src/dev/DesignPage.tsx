@@ -1,8 +1,8 @@
 /**
  * /dev/design: trang duyệt thiết kế (chỉ có khi import.meta.env.DEV).
  * Mỗi biến thể là một khung có tiêu đề đánh số. Nhóm 0 = nền tảng design system;
- * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau. Nhóm 3 (shop), 4 (đơn của tôi) và 5 (chi tiết đơn)
- * nhúng iframe /dev/frame/shop, /dev/frame/orders, /dev/frame/order-detail.
+ * các nhóm 1–7 là màn hình theo docs/wireframes.md. Nhóm 3 (shop), 4 (đơn của tôi), 5 (chi tiết đơn), 6 (admin) và 7 (403/404)
+ * nhúng iframe /dev/frame/shop, /dev/frame/orders, /dev/frame/order-detail, /dev/frame/admin-orders, /dev/frame/error.
  */
 import {
   CircleAlert,
@@ -105,6 +105,20 @@ const toc: { group: string; items: TocItem[] }[] = [
       { id: 's-5f', title: '5f. Đang tải' },
       { id: 's-5g', title: '5g. Không tìm thấy' },
       { id: 's-5h', title: '5h. Màn hình 375px' },
+    ],
+  },
+  {
+    group: '6. Quản lý đơn hàng',
+    items: [
+      { id: 's-6', title: '6. Admin có dữ liệu' },
+      { id: 's-6a', title: '6a. Admin đang tải' },
+    ],
+  },
+  {
+    group: '7. Trang lỗi',
+    items: [
+      { id: 's-7', title: '7. 403' },
+      { id: 's-7a', title: '7a. 404' },
     ],
   },
 ]
@@ -627,7 +641,13 @@ const registerFilled: RegisterValues = {
  * Mặc định cửa sổ rộng 1280px (lưới 4 cột + cột giỏ) rồi thu nhỏ cho vừa khung; chiều cao tự giãn theo nội dung
  * (trang con báo qua postMessage). Truyền `width` + `height` để có khung thiết bị cố định, không thu nhỏ (375 × 812).
  */
-const embedTitles = { shop: 'Sản phẩm', orders: 'Đơn của tôi', 'order-detail': 'Chi tiết đơn' } as const
+const embedTitles = {
+  shop: 'Sản phẩm',
+  orders: 'Đơn của tôi',
+  'order-detail': 'Chi tiết đơn',
+  'admin-orders': 'Quản lý đơn hàng',
+  error: 'Lỗi',
+} as const
 
 function PageEmbed({
   page = 'shop',
@@ -836,6 +856,20 @@ export default function DesignPage() {
           </Frame>
           <Frame id="s-5h" note="iframe 375 × 812: tiến trình dọc, mỗi dòng sản phẩm 2 tầng, thẻ Thanh toán dưới thẻ Sản phẩm.">
             <PageEmbed page="order-detail" v="5h" width={375} height={812} />
+          </Frame>
+
+          <Frame id="s-6" note="iframe cửa sổ 1280px, header admin. 5 thẻ thống kê là số của toàn hệ thống (5 lần GET /admin/orders?size=1, lấy totalElements); bấm thẻ để lọc theo trạng thái. Thử User ID 3f1c9a0b-2d4e-4f6a-8b1c-5d7e9f0a1b2c (Alice), một UUID lạ (rỗng do lọc) hoặc chuỗi sai (lỗi dưới ô). Bấm cả dòng hoặc Tab tới mã đơn." bare>
+            <PageEmbed page="admin-orders" v="6" />
+          </Frame>
+          <Frame id="s-6a" note="Skeleton ở chỗ con số của 5 thẻ, 10 dòng skeleton 40px, phân trang skeleton; thanh lọc vẫn dùng được." bare>
+            <PageEmbed page="admin-orders" v="6a" />
+          </Frame>
+
+          <Frame id="s-7" note="Khách (ROLE_CUSTOMER) mở /admin/orders: header của khách, icon Lock, “Về trang chủ” theo role (khách → /, admin → /admin/orders)." bare>
+            <PageEmbed page="error" v="7" height={640} />
+          </Frame>
+          <Frame id="s-7a" note="Route không tồn tại (mọi đường dẫn lạ, cả khi chưa đăng nhập: khi đó chỉ có wordmark, không header)." bare>
+            <PageEmbed page="error" v="7a" height={640} />
           </Frame>
         </main>
       </div>

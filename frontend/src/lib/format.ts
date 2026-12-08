@@ -5,6 +5,11 @@ export function formatMoney(amount: number): string {
   return `${moneyFormatter.format(amount)} đ`
 }
 
+/** `1234` → `1.234`. */
+export function formatCount(n: number): string {
+  return moneyFormatter.format(n)
+}
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** ISO-8601 → `09/12/2026 10:00` theo giờ máy. */

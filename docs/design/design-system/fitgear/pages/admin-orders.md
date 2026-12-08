@@ -56,3 +56,28 @@ Bàn phím: ô Mã đơn chứa `<a href="/orders/:id">` thật (Tab tới đư�
 | Rỗng do lọc | Trong bảng: icon `SearchX` + "Không có đơn nào khớp bộ lọc." + nút outline "Xoá lọc" |
 | Rỗng hoàn toàn | Icon `Package` + "Chưa có đơn nào trong hệ thống." (không có nút) |
 | Lỗi | Alert error trong thẻ bảng + nút "Thử lại"; thẻ thống kê vẫn hiện nếu tải được |
+
+## Lệch so với file này khi dựng (Prompt 7, 08/12/2026)
+
+Theo câu chữ của Prompt 7 trong [ui-ux-pro-max-prompts.md](../../../ui-ux-pro-max-prompts.md):
+
+| Mục | File này | Đã dựng |
+| --- | --- | --- |
+| Placeholder ô User ID | "UUID người mua" | **"Nhập UUID người dùng"** |
+| Nút "Xóa lọc" | chỉ hiện khi đang lọc | **luôn hiện** (ghost), khoá khi không có bộ lọc nào và ô User ID trống; thanh lọc không nhảy bố cục |
+| Tên cột | Số món · Thanh toán | **Số sản phẩm · Phương thức** (giống bảng /orders) |
+| Thẻ thống kê | chỉ icon có màu | icon nằm trong ô vuông 24px mang **màu trạng thái** (nền/viền/chữ như pill); con số vẫn màu chữ chính. Nhãn tiếng Việt HOA + **mã API mono** (`PENDING`, `PAID`…) ở góc phải dưới, ẩn dưới 640px |
+| Lỗi User ID | "… ví dụ 3f1c9a0b-…" | "User ID phải là UUID đầy đủ (36 ký tự), ví dụ 3f1c9a0b-…" |
+| Ô Mã đơn | mono 8 ký tự | là link thật, không có nút sao chép; ô **User ID** dùng `ShortId` có nút sao chép (để dán vào ô lọc) |
+
+Nguồn số liệu thẻ thống kê: Prompt 7 gợi ý "tính từ trang hiện tại" khi không có API thống kê; đã **giữ cách của file này**
+(5 lần `GET /admin/orders?size=1`, lấy `totalElements`) vì đếm trên 10 đơn của trang hiện tại cho số sai khi có nhiều trang.
+Ghi chú nằm ở `fetchAdminStats` (`frontend/src/features/admin/api.ts`).
+
+## Trang 403 / 404 (dùng chung)
+
+- Nội dung căn giữa vùng dưới header (đã đăng nhập) hoặc cả màn hình (chưa đăng nhập: chỉ wordmark, không header).
+- Ô 64px viền `--fg-border-strong` chứa icon 32px `#71717A` (403: `Lock`, 404: `FileQuestionMark`) → mã lỗi Barlow Condensed 700 60px
+  → H1 ("Bạn không có quyền truy cập trang này" / "Không tìm thấy trang") → một câu phụ → nút primary "Về trang chủ" (icon `House`).
+- "Về trang chủ" theo role: ADMIN → `/admin/orders`, khách → `/`, chưa đăng nhập → `/`.
+- 403 hiện tại chỗ (URL giữ nguyên) khi JWT không có `ROLE_ADMIN` hoặc `/admin/orders` trả 403; 404 là route `*`.

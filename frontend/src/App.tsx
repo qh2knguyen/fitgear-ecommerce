@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import { Wordmark } from '@/components/Wordmark'
+import { Route, Routes } from 'react-router-dom'
+import AdminOrdersPage from '@/features/admin/AdminOrdersPage'
 import LoginPage from '@/features/auth/LoginPage'
 import RegisterPage from '@/features/auth/RegisterPage'
+import { NotFoundPage } from '@/features/errors/pages'
 import OrderDetailPage from '@/features/orders/OrderDetailPage'
 import OrdersPage from '@/features/orders/OrdersPage'
 import ShopPage from '@/features/shop/ShopPage'
@@ -12,18 +13,8 @@ const DesignPage = import.meta.env.DEV ? lazy(() => import('./dev/DesignPage')) 
 const ShopFrame = import.meta.env.DEV ? lazy(() => import('./dev/ShopFrame')) : null
 const OrdersFrame = import.meta.env.DEV ? lazy(() => import('./dev/OrdersFrame')) : null
 const OrderDetailFrame = import.meta.env.DEV ? lazy(() => import('./dev/OrderDetailFrame')) : null
-
-/** Tạm thời cho tới khi có các màn hình thật (Prompt 3–7). */
-function ComingSoon() {
-  return (
-    <main className="grid min-h-dvh place-items-center bg-background px-4">
-      <div className="grid justify-items-center gap-3 text-center">
-        <Wordmark tone="light" className="text-4xl" />
-        <p className="text-muted-foreground">Giao diện đang được dựng.</p>
-      </div>
-    </main>
-  )
-}
+const AdminOrdersFrame = import.meta.env.DEV ? lazy(() => import('./dev/AdminOrdersFrame')) : null
+const ErrorFrame = import.meta.env.DEV ? lazy(() => import('./dev/ErrorFrame')) : null
 
 export default function App() {
   return (
@@ -33,6 +24,7 @@ export default function App() {
       <Route path="/" element={<ShopPage />} />
       <Route path="/orders" element={<OrdersPage />} />
       <Route path="/orders/:id" element={<OrderDetailPage />} />
+      <Route path="/admin/orders" element={<AdminOrdersPage />} />
       {DesignPage && (
         <Route
           path="/dev/design"
@@ -73,7 +65,27 @@ export default function App() {
           }
         />
       )}
-      <Route path="*" element={import.meta.env.DEV ? <Navigate to="/dev/design" replace /> : <ComingSoon />} />
+      {AdminOrdersFrame && (
+        <Route
+          path="/dev/frame/admin-orders"
+          element={
+            <Suspense fallback={null}>
+              <AdminOrdersFrame />
+            </Suspense>
+          }
+        />
+      )}
+      {ErrorFrame && (
+        <Route
+          path="/dev/frame/error"
+          element={
+            <Suspense fallback={null}>
+              <ErrorFrame />
+            </Suspense>
+          }
+        />
+      )}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }
