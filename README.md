@@ -28,9 +28,13 @@ docker compose up -d        # Postgres :5433 (3 DB), Kafka :9092, Kafka UI http:
 java -jar identity-service/target/identity-service-0.0.1-SNAPSHOT.jar   # :8081
 java -jar order-service/target/order-service-0.0.1-SNAPSHOT.jar         # :8082
 java -jar payment-service/target/payment-service-0.0.1-SNAPSHOT.jar     # :8083
+java -jar api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar             # :8080
 ```
 
 Kiểm tra: `http://localhost:808{1,2,3}/actuator/health` và `/swagger-ui.html`.
+
+Frontend chỉ gọi Gateway `http://localhost:8080` (route theo prefix, CORS cho `http://localhost:5173`, chặn `/auth/validate`):
+xem [docs/api.md](docs/api.md). Gateway không kiểm tra JWT, mỗi service tự kiểm tra.
 
 ## Bảo mật (M1)
 
@@ -53,6 +57,7 @@ Kiểm tra: `http://localhost:808{1,2,3}/actuator/health` và `/swagger-ui.html`
 
 ```
 common-security/   JWT, JwtAuthFilter, SecurityConfig, xử lý lỗi dùng chung
+api-gateway/       Spring Cloud Gateway (:8080): route tới 3 service, CORS
 identity-service/  đăng ký, đăng nhập, cấp + xác thực JWT
 order-service/     sản phẩm (danh mục, size), đơn hàng (CQRS nhẹ), Saga
 payment-service/   thanh toán giả lập, hoàn tiền

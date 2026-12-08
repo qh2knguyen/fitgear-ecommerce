@@ -1,0 +1,59 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    # Local development: read settings from the repo-root .env (same file docker compose uses).
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Route by path prefix, path unchanged (docs/api.md). JWT is checked by each service, not here.
+          routes:
+            # Internal API (Order -> Identity over Feign): never reachable from outside.
+            # Matched before identity-auth; SetStatus answers 404 without calling any service.
+            - id: block-auth-validate
+              uri: no://op
+              order: -1
+              predicates:
+                - Path=/auth/validate,/auth/validate/**
+              filters:
+                - SetStatus=404
+            - id: identity
+              uri: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/auth/**,/users/**
+            - id: order
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/products/**,/orders/**,/admin/orders/**
+            - id: payment
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/payments/**
+          # CORS for the browser calling the gateway directly (the Vite dev proxy does not need it).
+          # Preflight (OPTIONS) is answered here and never reaches a service.
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+                allowed-methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
+                allowed-headers: Authorization, Content-Type
+                # JWT travels in the Authorization header, no cookies.
+                allow-credentials: false
+                max-age: 3600
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

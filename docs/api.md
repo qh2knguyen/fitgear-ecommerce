@@ -8,7 +8,13 @@ Frontend chỉ gọi qua Gateway `http://localhost:8080`. Gateway route theo pre
 | `/products/**`, `/orders/**`, `/admin/orders/**` | order-service :8082 |
 | `/payments/**` | payment-service :8083 |
 
-`/auth/validate` là API nội bộ: Gateway không mở route này ra ngoài, chỉ Order gọi trực tiếp qua Feign.
+`/auth/validate` là API nội bộ: Gateway chặn route này (trả `404`), chỉ Order gọi trực tiếp identity :8081 qua Feign.
+
+Gateway (module `api-gateway`) chỉ định tuyến, không kiểm tra JWT: header `Authorization` được chuyển nguyên, mỗi service tự xác thực.
+Địa chỉ service lấy từ `IDENTITY_SERVICE_URL`, `ORDER_SERVICE_URL`, `PAYMENT_SERVICE_URL` (mặc định `http://localhost:808{1,2,3}`).
+CORS: cho phép origin trong `CORS_ALLOWED_ORIGINS` (mặc định `http://localhost:5173`), method `GET POST PUT PATCH DELETE OPTIONS`,
+header `Authorization`, `Content-Type`; preflight `OPTIONS` do Gateway trả lời. Khi dev, frontend gọi `/api/...` qua proxy của Vite
+(bỏ tiền tố `/api`, chuyển tới `:8080`) nên không cần CORS.
 
 ## Quy ước chung
 

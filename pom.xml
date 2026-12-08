@@ -20,6 +20,7 @@
 
     <modules>
         <module>common-security</module>
+        <module>api-gateway</module>
         <module>identity-service</module>
         <module>order-service</module>
         <module>payment-service</module>
