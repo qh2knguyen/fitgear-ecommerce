@@ -1,7 +1,8 @@
 /**
  * /dev/design: trang duyệt thiết kế (chỉ có khi import.meta.env.DEV).
  * Mỗi biến thể là một khung có tiêu đề đánh số. Nhóm 0 = nền tảng design system;
- * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau. Nhóm 3 (shop) nhúng iframe /dev/frame/shop.
+ * các nhóm 1–6 (màn hình theo docs/wireframes.md) được thêm ở các bước sau. Nhóm 3 (shop) và 4 (đơn của tôi) nhúng iframe
+ * /dev/frame/shop, /dev/frame/orders.
  */
 import {
   CircleAlert,
@@ -80,6 +81,16 @@ const toc: { group: string; items: TocItem[] }[] = [
       { id: 's-3c', title: '3c. Đặt hàng lỗi 503' },
       { id: 's-3d', title: '3d. Đang tải' },
       { id: 's-3e', title: '3e. Màn hình 375px' },
+    ],
+  },
+  {
+    group: '4. Đơn của tôi',
+    items: [
+      { id: 's-4', title: '4. Đủ 4 trạng thái' },
+      { id: 's-4a', title: '4a. Chưa có đơn' },
+      { id: 's-4b', title: '4b. Đang tải' },
+      { id: 's-4c', title: '4c. Lỗi tải' },
+      { id: 's-4d', title: '4d. Màn hình 375px' },
     ],
   },
 ]
@@ -595,14 +606,26 @@ const registerFilled: RegisterValues = {
   confirmPassword: 'matkhau12',
 }
 
-// ---------------------------------------------------------------- 3. Sản phẩm + giỏ
+// ---------------------------------------------------------------- 3–4. Trang nhúng iframe
 
 /**
- * Trang shop chạy trong iframe (/dev/frame/shop?v=…) để media query theo đúng bề rộng của "cửa sổ" giả.
+ * Trang chạy trong iframe (/dev/frame/shop?v=…, /dev/frame/orders?v=…) để media query theo đúng bề rộng của "cửa sổ" giả.
  * Mặc định cửa sổ rộng 1280px (lưới 4 cột + cột giỏ) rồi thu nhỏ cho vừa khung; chiều cao tự giãn theo nội dung
  * (trang con báo qua postMessage). Truyền `width` + `height` để có khung thiết bị cố định, không thu nhỏ (375 × 812).
  */
-function ShopEmbed({ v, width, height }: { v: string; width?: number; height?: number }) {
+const embedTitles = { shop: 'Sản phẩm', orders: 'Đơn của tôi' } as const
+
+function PageEmbed({
+  page = 'shop',
+  v,
+  width,
+  height,
+}: {
+  page?: keyof typeof embedTitles
+  v: string
+  width?: number
+  height?: number
+}) {
   const ref = useRef<HTMLIFrameElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const virtualWidth = width ?? 1280
@@ -632,8 +655,8 @@ function ShopEmbed({ v, width, height }: { v: string; width?: number; height?: n
     <div ref={boxRef} className="overflow-hidden" style={{ height: h * scale }}>
       <iframe
         ref={ref}
-        src={`/dev/frame/shop?v=${v}`}
-        title={`Xem trước trang Sản phẩm, biến thể ${v}`}
+        src={`/dev/frame/${page}?v=${v}`}
+        title={`Xem trước trang ${embedTitles[page]}, biến thể ${v}`}
         loading="lazy"
         className={cn('block origin-top-left border-0 bg-background', width && 'mx-auto rounded-lg border')}
         style={{ width: virtualWidth, height: h, transform: scale < 1 ? `scale(${scale})` : undefined }}
@@ -739,22 +762,38 @@ export default function DesignPage() {
           </Frame>
 
           <Frame id="s-3" note="iframe cửa sổ 1280px thu nhỏ vừa khung: lưới 4 cột + cột giỏ sticky. Thử chọn size, thêm, đặt hàng." bare>
-            <ShopEmbed v="3" />
+            <PageEmbed v="3" />
           </Frame>
           <Frame id="s-3a" note="?category=FOOTWEAR; thẻ “Giày chạy bộ đệm êm” đã chọn size 42, thẻ còn lại khoá nút." bare>
-            <ShopEmbed v="3a" />
+            <PageEmbed v="3a" />
           </Frame>
           <Frame id="s-3b" note="“Giỏ hàng trống.”, Đặt hàng khoá." bare>
-            <ShopEmbed v="3b" />
+            <PageEmbed v="3b" />
           </Frame>
           <Frame id="s-3c" note="503 IDENTITY_UNAVAILABLE: Alert đỏ trong chân giỏ, trên nút; giỏ giữ nguyên." bare>
-            <ShopEmbed v="3c" />
+            <PageEmbed v="3c" />
           </Frame>
           <Frame id="s-3d" note="8 thẻ skeleton trong lưới; tab và giỏ vẫn dùng được." bare>
-            <ShopEmbed v="3d" />
+            <PageEmbed v="3d" />
           </Frame>
           <Frame id="s-3e" note="iframe 375 × 812, cuộn bên trong. Bấm nút nổi “Giỏ hàng · 3” để mở Sheet.">
-            <ShopEmbed v="3e" width={375} height={812} />
+            <PageEmbed v="3e" width={375} height={812} />
+          </Frame>
+
+          <Frame id="s-4" note="iframe cửa sổ 1280px: 5 dòng đủ PENDING, PAID, FAILED, CANCELLED; có PENDING nên hiện “Tự cập nhật mỗi 3 giây”. Thử lọc, đổi trang, bấm cả dòng hoặc Tab tới “Xem”." bare>
+            <PageEmbed page="orders" v="4" />
+          </Frame>
+          <Frame id="s-4a" note="EmptyState + nút primary “Mua sắm ngay” (→ /). Lọc ra rỗng thì câu theo trạng thái + nút “Xem tất cả đơn”." bare>
+            <PageEmbed page="orders" v="4a" />
+          </Frame>
+          <Frame id="s-4b" note="5 dòng skeleton 40px khớp độ rộng cột, thanh phân trang skeleton, aria-busy trên thẻ." bare>
+            <PageEmbed page="orders" v="4b" />
+          </Frame>
+          <Frame id="s-4c" note="ErrorAlert trong thẻ với response.message; “Thử lại” quay rồi giữ lỗi (giả lập)." bare>
+            <PageEmbed page="orders" v="4c" />
+          </Frame>
+          <Frame id="s-4d" note="iframe 375 × 812: bảng đổi thành danh sách thẻ, mỗi đơn là một link cao ≥ 64px.">
+            <PageEmbed page="orders" v="4d" width={375} height={812} />
           </Frame>
         </main>
       </div>

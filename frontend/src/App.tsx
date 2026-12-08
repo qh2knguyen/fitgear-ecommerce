@@ -3,11 +3,13 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { Wordmark } from '@/components/Wordmark'
 import LoginPage from '@/features/auth/LoginPage'
 import RegisterPage from '@/features/auth/RegisterPage'
+import OrdersPage from '@/features/orders/OrdersPage'
 import ShopPage from '@/features/shop/ShopPage'
 
 // Chỉ có ở chế độ dev: khi build, nhánh này bị loại bỏ cùng toàn bộ src/dev/.
 const DesignPage = import.meta.env.DEV ? lazy(() => import('./dev/DesignPage')) : null
 const ShopFrame = import.meta.env.DEV ? lazy(() => import('./dev/ShopFrame')) : null
+const OrdersFrame = import.meta.env.DEV ? lazy(() => import('./dev/OrdersFrame')) : null
 
 /** Tạm thời cho tới khi có các màn hình thật (Prompt 3–7). */
 function ComingSoon() {
@@ -27,8 +29,9 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/" element={<ShopPage />} />
-      {/* Đơn của tôi / chi tiết đơn: Prompt 5–6. Tạm thời để đặt hàng xong có chỗ đến. */}
-      <Route path="/orders/*" element={<ComingSoon />} />
+      <Route path="/orders" element={<OrdersPage />} />
+      {/* Chi tiết đơn: Prompt 6. Tạm thời để đặt hàng xong / bấm "Xem" có chỗ đến. */}
+      <Route path="/orders/:id" element={<ComingSoon />} />
       {DesignPage && (
         <Route
           path="/dev/design"
@@ -45,6 +48,16 @@ export default function App() {
           element={
             <Suspense fallback={null}>
               <ShopFrame />
+            </Suspense>
+          }
+        />
+      )}
+      {OrdersFrame && (
+        <Route
+          path="/dev/frame/orders"
+          element={
+            <Suspense fallback={null}>
+              <OrdersFrame />
             </Suspense>
           }
         />

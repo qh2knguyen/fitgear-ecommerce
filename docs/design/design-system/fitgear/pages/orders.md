@@ -24,6 +24,17 @@ Cột: Mã đơn (mono, 8 ký tự) · Ngày tạo (`09/12/2026 10:00`) · Số 
 dòng 1 mã đơn mono + pill trạng thái bên phải; dòng 2 ngày tạo (14px `#52525B`) + tổng tiền bên phải (Barlow Condensed 600 18px). Kẻ dưới giữa các đơn.
 Lý do: chỉ 5 cột, dạng danh sách đọc nhanh hơn cuộn ngang ở 375px (ux: "Use horizontal scroll or card layout").
 
+### Thay đổi theo Prompt 5 (08/12/2026, người dùng chốt qua prompt; ghi đè bảng trên)
+
+- **Cả dòng bấm được** (`cursor-pointer`, hover `#FAFAFA`). Bàn phím: link "Xem" cuối dòng là điểm dừng Tab duy nhất của dòng
+  (dòng sáng lên khi link được focus); dòng không có `tabindex` để không thành hai điểm dừng. Ctrl/⌘/Shift + bấm hoặc chuột giữa mở tab mới;
+  bấm nút sao chép mã hoặc đang bôi đen chữ thì không điều hướng.
+- Thêm cột **"Phương thức"**; cột "Số món" đổi tên **"Số sản phẩm"**. Thứ tự: Mã đơn · Ngày tạo · Số sản phẩm · Phương thức · Tổng tiền · Trạng thái · Xem.
+- Cao dòng 40px giữ nguyên, nhưng padding dọc ô là **4px** (nút "Xem" cao 32px; padding 8px làm dòng thành 48px).
+- Select "Trạng thái" có label thật bên trái; mỗi mục là nhãn tiếng Việt + mã API (mono, xám): "Đã thanh toán `PAID`".
+- Rỗng, không lọc: "Bạn chưa có đơn hàng nào" + mô tả "Chọn sản phẩm và đặt hàng, đơn sẽ hiện ở đây." + nút primary **"Mua sắm ngay"** (→ `/`).
+- Thẻ mobile có thêm dòng 3 "3 sản phẩm · Thẻ tín dụng" (tổng tiền nằm giữa dòng 2–3) và chevron bên phải; không có nút sao chép (không đặt nút trong link).
+
 ## Phân trang
 
 shadcn `Pagination`, dưới thẻ bảng: trái "Trang 1/3 · 23 đơn" (14px `#52525B`), phải nút Trước / số trang / Sau (32px, trang hiện tại nền `#18181B` chữ `#FAFAFA`, `aria-current="page"`).
