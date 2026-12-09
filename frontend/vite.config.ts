@@ -37,6 +37,11 @@ export default defineConfig({
         target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080',
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ''),
+        // Qua proxy, trình duyệt coi request là cùng origin nên CORS không áp dụng. Bỏ header Origin để Gateway
+        // không chặn theo CORS_ALLOWED_ORIGINS (chỉ có :5173): nếu không, `npm run preview` (:4173) bị 403 khi đăng nhập.
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'))
+        },
       },
     },
   },
