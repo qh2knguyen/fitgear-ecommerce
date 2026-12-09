@@ -1,0 +1,15 @@
+# Build context of the Java images is the repo root: send only what the Dockerfiles copy.
+.git
+.claude
+.idea
+.vscode
+**/target
+**/node_modules
+frontend
+docs
+postman
+jmeter
+*.log
+.env
+.env.*
+!.env.example

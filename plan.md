@@ -232,13 +232,14 @@ Trạng thái Order: `PENDING → PAID | FAILED`, `PENDING | PAID → CANCELLED`
 
 ### M6–M7. Tích hợp, code freeze, tài liệu (19–21/12)
 
-- [ ] Dockerfile cho từng service và frontend (build tĩnh + Nginx)
-- [ ] `docker-compose.yml` chạy toàn bộ hệ thống
-- [ ] Clone sạch, chạy thử từ đầu theo README
-- [ ] Postman collection đủ luồng
-- [ ] README: yêu cầu môi trường, lệnh chạy, port, URL frontend, tài khoản mẫu, cách chạy JMeter
-- [ ] `docs/video-script.md`: kịch bản 4 phần
-- **Tiêu chí xong:** máy sạch chạy được bằng 1 lệnh. Tag `v1.0` (code freeze 20/12).
+- [x] (09/12) Dockerfile cho từng service và frontend (build tĩnh + Nginx): `<module>/Dockerfile` multi-stage (JDK 21 alpine + `mvnw -pl <module> -am`, cache `~/.m2` dùng chung; chạy bằng JRE 21 alpine, user thường, HEALTHCHECK `/actuator/health`), build context là thư mục gốc. `frontend/Dockerfile` (Node 22 build → Nginx 1.29), `frontend/nginx.conf`: SPA fallback, cache `/assets`, gzip, `/api/*` → `api-gateway:8080` và **bỏ header `Origin`** (cùng lý do proxy Vite ở M5)
+- [x] (09/12) `docker-compose.yml` chạy toàn bộ hệ thống: thêm 3 service, Gateway, frontend (:3000); chạy được không cần `.env` (giá trị mặc định cho demo, kể cả `JWT_SECRET`), trong Docker luôn dùng `postgres:5432`, `kafka:29092`; `depends_on` theo healthcheck (frontend chỉ lên khi Gateway healthy, Gateway khi 3 service healthy); `mem_limit` 512 MB/service (tổng ~2,1 GB trên Docker 3,7 GB). Chỉ hạ tầng: `docker compose up -d postgres kafka kafka-ui`
+- [x] (09/12) Clone sạch, chạy thử từ đầu theo README: clone + thay đổi chưa commit, không `.env`, volume mới, `build --no-cache` 3 phút + khởi động 3 phút; đăng ký → đăng nhập → 12 sản phẩm → 3 đơn PAID → hủy → CANCELLED/REFUNDED, admin xem đơn, khách gọi `/admin/orders` 403. Trên stack chính: đi luồng trên giao diện ở :3000 (đăng ký, đăng nhập, đặt hàng → Đã thanh toán, tải lại `/orders/{id}` được, không lỗi console)
+- [x] (09/12) Postman collection đủ luồng: đã thêm folder **Gateway (M5)** (qua :8080, `/auth/validate` 404, CORS preflight) và **Circuit breaker (M4)** (bật lỗi Payment → fallback → mạch `OPEN` → tắt lỗi); người dùng chạy Collection Runner trên stack Docker: xanh hết
+- [x] (09/12) README: yêu cầu môi trường, lệnh chạy, port, URL frontend, tài khoản mẫu, cách chạy JMeter (với Docker), cấu hình `.env`, xử lý sự cố
+- [x] (09/12) `docs/video-script.md`: kịch bản 4 phần (kèm checklist chuẩn bị và sau khi quay)
+- Ghi chú M6 (09/12): đơn đầu tiên sau khi khởi động có thể mất ~10 s (JVM nguội: lần gọi Feign đầu timeout 3 s → fallback, Kafka producer khởi tạo lần đầu); từ đơn thứ hai < 0,5 s. Đã ghi vào README và bước "làm ấm" trong kịch bản video.
+- **Tiêu chí xong:** ✅ máy sạch chạy được bằng 1 lệnh (`docker compose up -d --build`, đã thử 09/12). Tag `v1.0` (code freeze 20/12, làm sớm 09/12).
 
 ### M8–M9. Video và nộp (22–25/12)
 

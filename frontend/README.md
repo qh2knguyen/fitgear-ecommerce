@@ -10,6 +10,10 @@ npm run build    # tsc + vite build vào dist/
 npm run preview  # chạy bản build ở http://localhost:4173 (cấu hình "frontend-dist" trong .claude/launch.json)
 ```
 
+Docker: `Dockerfile` build bằng Node rồi phục vụ `dist/` bằng Nginx (`nginx.conf`: SPA fallback, cache `/assets`,
+chuyển `/api/*` → `api-gateway:8080` và bỏ header `Origin` giống proxy của Vite). Chạy cùng cả hệ thống bằng
+`docker compose up -d --build` ở thư mục gốc → http://localhost:3000.
+
 ## Quy ước
 
 - Màu, font, bo góc, bóng lấy từ `src/styles/tokens.css` (bản sao của `docs/design/design-system/fitgear/tokens.css`),

@@ -1,25 +1,53 @@
-# Infrastructure for local development (M0).
-# M6 will add the 3 services, api-gateway and frontend to this file.
+# Whole system: infrastructure + 3 services + api-gateway + frontend (Nginx).
 #
-#   docker compose up -d
+#   docker compose up -d --build      # first run builds the images (a few minutes), then http://localhost:3000
+#   docker compose up -d postgres kafka kafka-ui   # infrastructure only, to run the services from the IDE / java -jar
+#   docker compose down               # stop (data kept);  docker compose down -v   # stop and delete the data
+#
+# Works without a .env file (defaults below are for a local demo only). Values in .env override them:
+# DB_*, JWT_SECRET, ADMIN_*, PAYMENT_* ... (see .env.example). Inside the network the services always use
+# postgres:5432 and kafka:29092, whatever DB_HOST / DB_PORT / KAFKA_BOOTSTRAP_SERVERS say in .env.
 #
 # Ports on the host:
-#   Postgres  localhost:5433  (5433 avoids clashing with a locally installed PostgreSQL on 5432)
-#   Kafka     localhost:9092  (containers use kafka:29092)
-#   Kafka UI  http://localhost:8090
+#   Frontend     http://localhost:3000   (FRONTEND_PORT)  Nginx: static build + /api -> api-gateway
+#   API Gateway  http://localhost:8080   (Postman, JMeter, Swagger of each service below)
+#   identity     http://localhost:8081   order http://localhost:8082   payment http://localhost:8083
+#   Postgres     localhost:5433          (DB_PORT; 5433 avoids clashing with a locally installed PostgreSQL on 5432)
+#   Kafka        localhost:9092          (containers use kafka:29092)
+#   Kafka UI     http://localhost:8090
 
 name: ecommerce
+
+# Settings shared by the 3 business services.
+x-service-env: &service-env
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_USERNAME: ${DB_USERNAME:-ecommerce}
+  DB_PASSWORD: ${DB_PASSWORD:-ecommerce}
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  # Demo default only: Base64 of a 55-byte string. Put your own in .env (openssl rand -base64 48).
+  JWT_SECRET: ${JWT_SECRET:-Zml0Z2Vhci1kZW1vLWp3dC1zZWNyZXQtLWRvY2tlci1jb21wb3NlLW9ubHktLWNoYW5nZS1tZQ==}
+  JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
+
+x-java-service: &java-service
+  restart: on-failure:5
+  mem_limit: 512m
+  depends_on:
+    postgres:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
 
 services:
   postgres:
     image: postgres:17-alpine
     container_name: ecommerce-postgres
     environment:
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USERNAME:-ecommerce}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ecommerce}
       POSTGRES_DB: postgres
     ports:
-      - "${DB_PORT}:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
       - postgres-data:/var/lib/postgresql/data
@@ -70,6 +98,92 @@ services:
       DYNAMIC_CONFIG_ENABLED: "true"
     depends_on:
       kafka:
+        condition: service_healthy
+
+  identity-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: identity-service/Dockerfile
+    image: ecommerce/identity-service
+    container_name: ecommerce-identity-service
+    ports:
+      - "8081:8081"
+    environment:
+      <<: *service-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ecommerce.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+    # Identity does not use Kafka.
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  order-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    image: ecommerce/order-service
+    container_name: ecommerce-order-service
+    ports:
+      - "8082:8082"
+    environment:
+      <<: *service-env
+      IDENTITY_SERVICE_URL: http://identity-service:8081
+      PAYMENT_SERVICE_URL: http://payment-service:8083
+      FEIGN_LOG_LEVEL: ${FEIGN_LOG_LEVEL:-DEBUG}
+
+  payment-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    image: ecommerce/payment-service
+    container_name: ecommerce-payment-service
+    ports:
+      - "8083:8083"
+    environment:
+      <<: *service-env
+      # Demo switches (docs/api.md). Change in .env, then: docker compose up -d payment-service
+      PAYMENT_FAILURE_RATE: ${PAYMENT_FAILURE_RATE:-0.2}
+      PAYMENT_SIMULATE_DELAY_MS: ${PAYMENT_SIMULATE_DELAY_MS:-0}
+      PAYMENT_QUERY_FAULT: ${PAYMENT_QUERY_FAULT:-NONE}
+      PAYMENT_QUERY_FAULT_DELAY_MS: ${PAYMENT_QUERY_FAULT_DELAY_MS:-5000}
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    image: ecommerce/api-gateway
+    container_name: ecommerce-api-gateway
+    restart: on-failure:5
+    mem_limit: 384m
+    ports:
+      - "8080:8080"
+    environment:
+      IDENTITY_SERVICE_URL: http://identity-service:8081
+      ORDER_SERVICE_URL: http://order-service:8082
+      PAYMENT_SERVICE_URL: http://payment-service:8083
+      # The frontend container needs no CORS (same origin through Nginx); this is for `npm run dev`.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    depends_on:
+      identity-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: frontend
+    image: ecommerce/frontend
+    container_name: ecommerce-frontend
+    restart: on-failure:5
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      api-gateway:
         condition: service_healthy
 
 volumes:

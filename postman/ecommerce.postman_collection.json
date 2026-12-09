@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "E-Commerce Microservices",
-    "description": "Import into Postman. Run the folders top to bottom (Collection Runner works): logins save tokens, 'Create order' saves orderId into collection variables. Services: identity 8081, order 8082, payment 8083.",
+    "description": "Import into Postman. Run the folders top to bottom (Collection Runner works): logins save tokens, 'Create order' saves orderId into collection variables. Services: identity 8081, order 8082, payment 8083, api-gateway 8080 (folder Gateway). Works the same against `docker compose up` and against services run with java -jar.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -42,6 +42,10 @@
       "value": "http://localhost:8083"
     },
     {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080"
+    },
+    {
       "key": "otherEmail",
       "value": "bob@example.com"
     },
@@ -72,6 +76,10 @@
     {
       "key": "sagaStatus",
       "value": ""
+    },
+    {
+      "key": "cbCalls",
+      "value": "0"
     }
   ],
   "item": [
@@ -1073,6 +1081,354 @@
               }
             ],
             "url": "{{paymentUrl}}/payments/order/{{sagaOrderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gateway (M5)",
+      "description": "The same API through api-gateway :8080 (the only entry point of the frontend). Routes by path prefix; JWT is still checked by each service.",
+      "item": [
+        {
+          "name": "Login customer via gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK, routed to identity', () => pm.response.to.have.status(200));",
+                  "pm.test('has accessToken', () => pm.expect(pm.response.json().accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gatewayUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Products via gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK, routed to order', () => pm.response.to.have.status(200));",
+                  "pm.test('only FOOTWEAR', () => pm.response.json().forEach(p => pm.expect(p.category).to.eql('FOOTWEAR')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{gatewayUrl}}/products?category=FOOTWEAR"
+          }
+        },
+        {
+          "name": "Order detail via gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('same order', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('orderId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{gatewayUrl}}/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Payment via gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK, routed to payment', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{gatewayUrl}}/payments/order/{{orderId}}"
+          }
+        },
+        {
+          "name": "Without token via gateway (401 from the service)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401: the gateway forwards, the service rejects', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gatewayUrl}}/orders"
+          }
+        },
+        {
+          "name": "Internal /auth/validate blocked (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404: internal API not exposed by the gateway', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{gatewayUrl}}/auth/validate"
+          }
+        },
+        {
+          "name": "CORS preflight from the Vite dev origin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('origin allowed', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:5173'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "authorization,content-type"
+              }
+            ],
+            "url": "{{gatewayUrl}}/orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Circuit breaker (M4)",
+      "description": "Payment answers 500 on GET /payments/order/{id} for 30 s; Order keeps answering with the fallback and the paymentService breaker opens. The full CLOSED -> OPEN -> HALF_OPEN -> CLOSED run is the JMeter plan (docs/circuit-breaker.md).",
+      "item": [
+        {
+          "name": "Breaker state",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json().circuitBreakers;",
+                  "pm.test('both breakers registered', () => pm.expect(s).to.have.keys('identityService', 'paymentService'));",
+                  "console.log('paymentService', s.paymentService.state);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orderUrl}}/actuator/circuitbreakers"
+          }
+        },
+        {
+          "name": "Payment fault ERROR for 30 s (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('cbCalls', '0');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{paymentUrl}}/actuator/paymentfault",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"ERROR\",\n  \"durationSeconds\": 30\n}"
+            }
+          }
+        },
+        {
+          "name": "Order detail while Payment fails (fallback, runs 6 times)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK: Order still answers', () => pm.response.to.have.status(200));",
+                  "pm.test('payment from the fallback', () => pm.expect(pm.response.json().payment.available).to.eql(false));",
+                  "const n = Number(pm.collectionVariables.get('cbCalls')) + 1;",
+                  "pm.collectionVariables.set('cbCalls', String(n));",
+                  "// Collection Runner: repeat this request until the breaker has seen enough failures (minimumNumberOfCalls 5).",
+                  "if (n < 6) { postman.setNextRequest(pm.info.requestName); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{orderUrl}}/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Breaker OPEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('paymentService OPEN', () => pm.expect(pm.response.json().circuitBreakers.paymentService.state).to.eql('OPEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orderUrl}}/actuator/circuitbreakers"
+          }
+        },
+        {
+          "name": "Breaker transitions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const ev = pm.response.json().circuitBreakerEvents;",
+                  "pm.test('has a transition to OPEN', () => pm.expect(ev.map(e => e.stateTransition).join()).to.include('_TO_OPEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orderUrl}}/actuator/circuitbreakerevents/paymentService/state_transition"
+          }
+        },
+        {
+          "name": "Payment fault off (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "// The breaker goes HALF_OPEN after 10 s and CLOSED after 3 successful calls."
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{paymentUrl}}/actuator/paymentfault",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"NONE\"\n}"
+            }
           }
         }
       ]
