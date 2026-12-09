@@ -68,6 +68,7 @@ export function RegisterForm({
             <Field>
               <FieldLabel htmlFor={`${id}-fullName`}>Họ tên</FieldLabel>
               <Input
+                aria-required="true"
                 id={`${id}-fullName`}
                 autoComplete="name"
                 aria-invalid={errors.fullName ? true : undefined}
@@ -79,6 +80,7 @@ export function RegisterForm({
             <Field>
               <FieldLabel htmlFor={`${id}-email`}>Email</FieldLabel>
               <Input
+                aria-required="true"
                 id={`${id}-email`}
                 type="email"
                 inputMode="email"
@@ -93,6 +95,7 @@ export function RegisterForm({
             <Field>
               <FieldLabel htmlFor={`${id}-password`}>Mật khẩu</FieldLabel>
               <PasswordInput
+                aria-required="true"
                 id={`${id}-password`}
                 autoComplete="new-password"
                 aria-invalid={errors.password ? true : undefined}
@@ -108,6 +111,7 @@ export function RegisterForm({
             <Field>
               <FieldLabel htmlFor={`${id}-confirmPassword`}>Nhập lại mật khẩu</FieldLabel>
               <PasswordInput
+                aria-required="true"
                 id={`${id}-confirmPassword`}
                 autoComplete="new-password"
                 aria-invalid={errors.confirmPassword ? true : undefined}

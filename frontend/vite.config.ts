@@ -11,6 +11,22 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Thư viện lớn mà trang đầu (/login) cần ngay tách thành chunk riêng: không chunk nào > 500 kB,
+        // và khi sửa code của app thì trình duyệt vẫn giữ cache các chunk thư viện (tên file không đổi).
+        // Trang nào chỉ một route dùng (Select, Table…) vẫn nằm trong chunk của route đó (App.tsx lazy).
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'data', test: /node_modules[\\/](react-router|@tanstack|axios)[\\/]/, priority: 20 },
+            { name: 'forms', test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/, priority: 20 },
+          ],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

@@ -24,7 +24,7 @@ export function OrderCardList({ orders }: { orders: OrderSummary[] }) {
           <Link
             to={orderHref(o.id)}
             state={state}
-            className="grid min-h-16 cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-(--fg-duration-fast) ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-muted"
+            className="grid min-h-16 cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-(--fg-duration-fast) ease-out outline-none hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-muted"
           >
             <ShortId id={o.id} copyable={false} className="font-semibold" />
             <OrderStatusBadge status={o.status} className="justify-self-end" />

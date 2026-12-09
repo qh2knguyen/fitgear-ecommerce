@@ -13,6 +13,12 @@
       "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
       "env": { "API_PROXY_TARGET": "http://localhost:8081" },
       "port": 5173
+    },
+    {
+      "name": "frontend-dist",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--prefix", "frontend", "--", "--port", "4173", "--strictPort"],
+      "port": 4173
     }
   ]
 }

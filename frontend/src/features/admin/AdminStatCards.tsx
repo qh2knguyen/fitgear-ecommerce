@@ -84,7 +84,7 @@ export function AdminStatCards({
                 className={cn(
                   'grid h-22 w-full cursor-pointer content-between rounded-lg border bg-card p-4 text-left',
                   'transition-colors duration-(--fg-duration-fast) ease-out hover:bg-surface-hover',
-                  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring',
                   // Thẻ đang lọc: viền 2px chữ chính (viền 1px + ring 1px phía trong, không làm xê dịch bố cục).
                   'aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground aria-pressed:ring-inset',
                 )}

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
  * focus = outline 2px màu ring cách 2px, nhấn = scale .98, chỉ chuyển màu + transform.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-(--fg-duration-fast) ease-out outline-none select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 aria-busy:opacity-80 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,transform] duration-(--fg-duration-fast) ease-out outline-none select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 aria-busy:opacity-80 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

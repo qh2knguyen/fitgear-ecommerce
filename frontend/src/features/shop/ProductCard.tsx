@@ -40,9 +40,9 @@ export function ProductCard({
       <div className="flex flex-1 flex-col gap-4 p-4">
         <div className="grid gap-1">
           <p className="text-xs leading-4 font-semibold tracking-wide text-muted-foreground uppercase">{categoryLabels[product.category]}</p>
-          <h3 id={nameId} className="line-clamp-2 font-sans text-lg leading-7 font-semibold">
+          <h2 id={nameId} className="line-clamp-2 font-sans text-lg leading-7 font-semibold">
             {product.name}
-          </h3>
+          </h2>
           <p className="line-clamp-1 text-sm text-muted-foreground" title={product.description}>
             {product.description}
           </p>

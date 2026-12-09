@@ -39,16 +39,18 @@ export interface OrderDetailViewProps {
   announcement?: string
 }
 
-function Shell({ backTo, children }: { backTo: string; children: ReactNode }) {
+/** `srHeading`: trạng thái không có tiêu đề hiển thị (đang tải, lỗi) vẫn có h1 cho trình đọc màn hình. */
+function Shell({ backTo, srHeading, children }: { backTo: string; srHeading?: string; children: ReactNode }) {
   return (
     <main id="main" className="mx-auto grid w-full max-w-240 gap-6 px-4 py-6 md:px-6 md:py-8">
       <Link
         to={backTo}
-        className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-(--fg-duration-fast) ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="inline-flex min-h-6 w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-(--fg-duration-fast) ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
         {detailMessages.back}
       </Link>
+      {srHeading && <h1 className="sr-only">{srHeading}</h1>}
       {children}
     </main>
   )
@@ -113,7 +115,7 @@ export function OrderDetailView({
 }: OrderDetailViewProps) {
   if (loading) {
     return (
-      <Shell backTo={backTo}>
+      <Shell backTo={backTo} srHeading={detailMessages.title}>
         <DetailSkeleton />
       </Shell>
     )
@@ -126,6 +128,7 @@ export function OrderDetailView({
           <EmptyState
             icon={PackageX}
             title={detailMessages.notFound}
+            titleAs="h1"
             description={detailMessages.notFoundHint}
             action={
               <Button asChild variant="outline" className="mt-1">
@@ -140,7 +143,7 @@ export function OrderDetailView({
 
   if (!order) {
     return (
-      <Shell backTo={backTo}>
+      <Shell backTo={backTo} srHeading={detailMessages.title}>
         <ErrorAlert title={detailMessages.loadFailed} message={error ?? ''} onRetry={onRetry} retrying={retrying} />
       </Shell>
     )

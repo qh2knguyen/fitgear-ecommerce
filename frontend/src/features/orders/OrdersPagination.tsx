@@ -13,7 +13,8 @@ const pageButton = cn(
 
 /**
  * Trái: "Trang 1/3 · 23 đơn"; phải: Trước / số trang / Sau (pages/orders.md). `page` bắt đầu từ 1.
- * `totalPages ≤ 1` thì ẩn cụm nút, vẫn giữ dòng số đơn.
+ * `totalPages ≤ 1` thì ẩn cụm nút, vẫn giữ dòng số đơn. Dưới 640px chỉ còn Trước · trang hiện tại · Sau
+ * (dòng "Trang 1/13" bên trái đã cho biết tổng) để cụm nút không xuống hai dòng.
  */
 export function OrdersPagination({
   page,
@@ -50,11 +51,11 @@ export function OrdersPagination({
             </PaginationItem>
             {pageItems(page, totalPages).map((p, i) =>
               p === 'gap' ? (
-                <PaginationItem key={`gap-${i}`}>
+                <PaginationItem key={`gap-${i}`} className="max-sm:hidden">
                   <PaginationEllipsis className="size-8 text-muted-foreground max-md:size-10" />
                 </PaginationItem>
               ) : (
-                <PaginationItem key={p}>
+                <PaginationItem key={p} className={cn(p !== page && 'max-sm:hidden')}>
                   <button
                     type="button"
                     className={pageButton}

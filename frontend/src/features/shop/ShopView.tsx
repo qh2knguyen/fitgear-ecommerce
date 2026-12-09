@@ -81,12 +81,12 @@ export function ShopView({
           </CategoryTabs>
         </section>
 
-        <aside
-          aria-label="Giỏ hàng"
+        {/* Không dùng <aside aria-label="Giỏ hàng">: section bên trong đã là vùng "Giỏ hàng", hai tên trùng nhau bị đọc hai lần. */}
+        <div
           className="sticky top-[calc(var(--fg-header-h)+24px)] hidden max-h-[calc(100dvh-112px)] min-h-0 flex-col overflow-hidden rounded-lg border lg:flex"
         >
           <CartPanel {...cart} className="min-h-0 flex-1" />
-        </aside>
+        </div>
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -106,7 +106,7 @@ export function ShopView({
           side="right"
           showCloseButton={false}
           aria-describedby={undefined}
-          className="w-full gap-0 bg-card p-0 data-[state=closed]:duration-(--fg-duration-base) data-[state=open]:duration-(--fg-duration-slow) sm:max-w-100"
+          className="w-full gap-0 bg-card p-0 sm:max-w-100"
         >
           <CartPanel {...cart} inSheet className="h-full" />
         </SheetContent>

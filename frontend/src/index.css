@@ -131,7 +131,29 @@
   }
 }
 
+/*
+ * <main> nhận focus bằng script (link "Bỏ qua tới nội dung chính", đổi trang) qua tabindex="-1":
+ * không vẽ khung quanh cả vùng nội dung, phần tử tương tác bên trong vẫn có focus ring riêng.
+ */
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/*
+ * MASTER.md mục 5: reduced motion → mọi chuyển động về ~0. Token --fg-duration-* đã về 0.01ms (tokens.css);
+ * quy tắc dưới phủ thêm animation của shadcn/tw-animate-css (mở Dialog, Sheet, Select, Dropdown) và cuộn mượt.
+ * Thời lượng 0.01ms (không phải 0) để sự kiện animationend vẫn bắn, Radix vẫn gỡ phần tử khi đóng.
+ */
 @media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
   .animate-spin {
     animation: none;
   }

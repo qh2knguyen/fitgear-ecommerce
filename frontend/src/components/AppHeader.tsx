@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { focusMain } from '@/lib/focus'
 import { cn } from '@/lib/utils'
 import type { User } from '@/types/api'
 import { Wordmark } from './Wordmark'
@@ -66,6 +67,22 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-40 h-(--fg-header-h) bg-header text-header-foreground">
+      {/* Điểm dừng Tab đầu tiên: bỏ qua logo + menu. Ẩn tới khi được focus bằng bàn phím. */}
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          focusMain()
+        }}
+        className={cn(
+          'sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:inline-flex focus:h-10 focus:items-center',
+          'focus:rounded-md focus:bg-primary focus:px-4 focus:text-sm focus:font-semibold focus:text-primary-foreground',
+          'focus-visible:outline-2 focus-visible:outline-offset-2',
+          onDark,
+        )}
+      >
+        Bỏ qua tới nội dung chính
+      </a>
       <div className={cn('mx-auto flex h-full items-center gap-8 px-4 md:px-6', wide ? 'max-w-360' : 'max-w-(--fg-container)')}>
         <Link to={home} aria-label="FitGear, về trang chính" className={cn('rounded-sm outline-offset-4', onDark)}>
           <Wordmark />

@@ -86,7 +86,7 @@ export function AdminOrdersTable({ orders }: { orders: OrderSummary[] }) {
                   state={state}
                   title={o.id}
                   aria-label={`Đơn ${shortId(o.id)}`}
-                  className="rounded-sm font-mono text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex min-h-6 items-center rounded-sm font-mono text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {shortId(o.id)}
                 </Link>
